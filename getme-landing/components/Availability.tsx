@@ -147,10 +147,10 @@ export default function Availability() {
   return (
     <ParallaxSection id="availability" className="" title={titleContent}>
       <div ref={containerRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
-          {items.map((item, i) => (
+          {items.map((item) => (
             <div
               key={item.title}
-              className="availability-card opacity-0 group relative bg-white/50 dark:bg-blue-800/50 border border-blue-200/50 dark:border-blue-400/15 rounded-2xl hover:bg-blue-100/50 dark:hover:bg-blue-700/70 hover:border-blue-400/50 dark:hover:border-blue-400/30 transition-all duration-300 hover:-translate-y-1 cursor-pointer backdrop-blur-sm"
+              className="availability-card group relative bg-white/50 dark:bg-blue-800/50 border border-blue-200/50 dark:border-blue-400/15 rounded-2xl hover:bg-blue-100/50 dark:hover:bg-blue-700/70 hover:border-blue-400/50 dark:hover:border-blue-400/30 transition-all duration-300 hover:-translate-y-1 cursor-pointer backdrop-blur-sm"
             >
               <Link href={item.link} target="_blank" className="block w-full h-full p-7">
                 <div className="absolute inset-0 rounded-2xl bg-linear-to-br from-blue-400/0 to-cyan-400/0 group-hover:from-blue-600/10 group-hover:to-cyan-600/5 dark:group-hover:from-blue-400/10 dark:group-hover:to-cyan-400/5 transition-all pointer-events-none" />

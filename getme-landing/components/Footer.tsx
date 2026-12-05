@@ -1,6 +1,5 @@
-"use client";
-import Image from "next/image";
 import Link from "next/link";
+import Brand from "./Brand";
 
 export default function Footer() {
   return (
@@ -8,21 +7,9 @@ export default function Footer() {
       <div className="max-w-300 mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
           <div className="col-span-2">
-            <div className="flex items-center gap-2.5 font-display font-extrabold text-xl text-blue-950 dark:text-white mb-3">
-              <Link href="/">
-                <Image
-                  src="/icon.png"
-                  alt="getMe"
-                  width={32}
-                  height={32}
-                  priority
-                  className="rounded-sm"
-                />
-              </Link>
-              getMe
-            </div>
+            <Brand className="text-xl mb-3" />
             <p className="text-sm text-blue-800/60 dark:text-blue-200/60 mb-4 max-w-70">
-              The high-performance embeddable key-value store built in Go.
+              The open-source, local-first key-value store built in Go.
             </p>
           </div>
           {[

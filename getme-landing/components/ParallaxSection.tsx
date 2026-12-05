@@ -143,8 +143,8 @@ export default function ParallaxSection({
   const marginClass = topOverlap ? "md:-mt-[100vh]" : "";
 
   return (
-    <section id={id} ref={containerRef} className={`relative md:h-[350vh] min-h-screen py-20 md:py-0 ${marginClass} ${className}`}>
-      <div className="md:sticky md:top-0 md:h-screen w-full overflow-hidden flex flex-col items-center justify-center md:pointer-events-none">
+    <section id={id} ref={containerRef} className={`parallax-section relative md:h-[350vh] min-h-screen py-20 md:py-0 ${marginClass} ${className}`}>
+      <div className="parallax-stage md:sticky md:top-0 md:h-screen w-full overflow-hidden flex flex-col items-center justify-center md:pointer-events-none">
         <div className="w-full max-w-[1400px] px-[5vw] mx-auto flex flex-col items-center">
           {title && (
             <div ref={titleRef} className="flex flex-col items-start w-full md:pointer-events-auto">

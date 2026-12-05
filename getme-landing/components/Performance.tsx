@@ -162,7 +162,7 @@ export default function Performance() {
       <div className="w-full" ref={containerRef}>
         <div className="perf-cards-container grid grid-cols-2 lg:grid-cols-4 gap-5 my-14">
           {/* Card 1 */}
-          <div className="perf-card opacity-0 bg-white/50 dark:bg-blue-800/50 border border-(--border-subtle) rounded-lg py-7 px-5 text-center shadow-sm backdrop-blur-sm">
+          <div className="perf-card bg-white/50 dark:bg-blue-800/50 border border-(--border-subtle) rounded-lg py-7 px-5 text-center shadow-sm backdrop-blur-sm">
             <div className="font-display text-[2rem] font-extrabold text-blue-950 dark:text-white">
               <NumberTicker
                 value={4663}
@@ -179,7 +179,7 @@ export default function Performance() {
           </div>
 
           {/* Card 2 */}
-          <div className="perf-card opacity-0 bg-white/50 dark:bg-blue-800/50 border border-(--border-subtle) rounded-lg py-7 px-5 text-center shadow-sm backdrop-blur-sm">
+          <div className="perf-card bg-white/50 dark:bg-blue-800/50 border border-(--border-subtle) rounded-lg py-7 px-5 text-center shadow-sm backdrop-blur-sm">
             <div className="font-display text-[2rem] font-extrabold text-blue-950 dark:text-white">
               <NumberTicker
                 value={187}
@@ -196,7 +196,7 @@ export default function Performance() {
           </div>
 
           {/* Card 3 */}
-          <div className="perf-card opacity-0 bg-white/50 dark:bg-blue-800/50 border border-(--border-subtle) rounded-lg py-7 px-5 text-center shadow-sm backdrop-blur-sm">
+          <div className="perf-card bg-white/50 dark:bg-blue-800/50 border border-(--border-subtle) rounded-lg py-7 px-5 text-center shadow-sm backdrop-blur-sm">
             <div className="font-display text-[2rem] font-extrabold text-blue-950 dark:text-white">
               <NumberTicker
                 value={1933}
@@ -213,7 +213,7 @@ export default function Performance() {
           </div>
 
           {/* Card 4 */}
-          <div className="perf-card opacity-0 bg-white/50 dark:bg-blue-800/50 border border-(--border-subtle) rounded-lg py-7 px-5 text-center shadow-sm backdrop-blur-sm">
+          <div className="perf-card bg-white/50 dark:bg-blue-800/50 border border-(--border-subtle) rounded-lg py-7 px-5 text-center shadow-sm backdrop-blur-sm">
             <div className="font-display text-[2rem] font-extrabold text-blue-950 dark:text-white">
               <NumberTicker
                 value={69}
@@ -231,7 +231,7 @@ export default function Performance() {
         </div>
 
         {/* Benchmarks Block */}
-        <div className="perf-block opacity-0 bg-white/90 dark:bg-blue-850/90 border border-(--border-subtle) rounded-xl p-7 overflow-hidden shadow-sm backdrop-blur-md">
+        <div className="perf-block bg-white/90 dark:bg-blue-850/90 border border-(--border-subtle) rounded-xl p-7 overflow-hidden shadow-sm backdrop-blur-md">
           <div className="font-mono text-[0.78rem] text-(--text-muted) mb-6">
             go test -bench . ./server/tests/... — Benchmark Results
           </div>

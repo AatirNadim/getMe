@@ -11,11 +11,21 @@ import Footer from "@/components/Footer";
 import CallToAction from "@/components/CallToAction";
 import AntigravityBackground from "@/components/AntigravityBackground";
 import SmoothScroll from "@/components/SmoothScroll";
+import type { Metadata } from "next";
+import { structuredData } from "@/lib/seo";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
     <SmoothScroll>
       <main className="relative overflow-x-clip">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
         <AntigravityBackground />
 
         {/* Voltlites grid */}

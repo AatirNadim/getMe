@@ -109,3 +109,34 @@ In the project directory, you can run:
 - `pnpm build` - Builds the app for production to the `.next` folder.
 - `pnpm start` - Starts the production server on port 3001.
 - `pnpm lint` - Runs ESLint to catch and fix potential issues.
+- `pnpm test:seo` - Tests the built site through a temporary production server. Run `pnpm build` first.
+
+## SEO and brand assets
+
+The production URL is `https://getme.aatirnadim.dev`, defined alongside the product
+name, description, repository, and canonical logo in `lib/site.ts`. The homepage
+includes a canonical link, Open Graph and Twitter metadata, and JSON-LD describing
+the website and open-source software. `/opengraph-image` renders a 1200×630 social
+card using the same brand mark as the page.
+
+`/robots.txt` permits production crawling and points to `/sitemap.xml`. The sitemap
+contains the homepage; section anchors are not separate pages. Development builds
+and Vercel preview builds disable indexing and crawling and emit an empty sitemap.
+Self-hosted staging builds should set `VERCEL_ENV=preview` **at build time** to use
+the same behavior. The production canonical URL stays consistent across builds.
+To test preview behavior, run `VERCEL_ENV=preview pnpm build` followed by
+`VERCEL_ENV=preview pnpm test:seo`. Rebuild normally before deploying production.
+
+Page content, benchmark values, and primary links are rendered in the initial
+HTML. Entrance effects start after hydration, with a linear layout and expanded
+mobile navigation when JavaScript is disabled.
+
+`public/icon.png` is the canonical rounded brand mark, shared by `Brand.tsx`, the
+hero, structured data, and the social card. Favicons, Apple touch icons, and web
+manifest icons are resized copies of that artwork. There is no competing
+`app/icon.png` route. When updating the mark, regenerate the size variants with
+`python3 scripts/generate-icons.py` (requires Pillow).
+
+After deployment, submit `https://getme.aatirnadim.dev/sitemap.xml` through the
+site owner's Google Search Console and Bing Webmaster Tools accounts. Search
+engine verification and submission happen in those accounts, outside this repo.

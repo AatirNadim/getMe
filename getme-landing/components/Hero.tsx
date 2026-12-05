@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { BrandIcon } from "./Brand";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import gsap from "gsap";
@@ -10,7 +10,7 @@ import GithubIcon from "./icons/github";
 
 export default function Hero() {
   const [copied, setCopied] = useState(false);
-  const containerRef = useRef<HTMLSelectElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const blurRef1 = useRef<HTMLDivElement>(null);
   const blurRef2 = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
@@ -143,7 +143,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      ref={containerRef as any}
+      ref={containerRef}
       className="relative min-h-svh flex flex-col items-center justify-center pt-28 md:pt-30 pb-16 md:pb-20 px-5 md:px-[5vw]"
     >
       <div className="absolute inset-0 pointer-events-none -z-10">
@@ -170,13 +170,13 @@ export default function Hero() {
         <div className="flex flex-col w-full">
           <section className="w-full flex items-center gap-2 flex-col md:flex-row">
             <section className="flex gap-2">
-              <div className="hero-entrance inline-flex flex-wrap items-center justify-center gap-2 bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/30 dark:border-blue-400/30 rounded-3xl px-4 py-2 mb-6 opacity-0">
+              <div className="hero-entrance inline-flex flex-wrap items-center justify-center gap-2 bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/30 dark:border-blue-400/30 rounded-3xl px-4 py-2 mb-6">
                 <span className="w-2 h-2 shrink-0 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(6,182,212,0.8)] dark:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                 <span className="font-mono text-xs text-blue-800 dark:text-blue-200 text-center wrap-break-word">
                   live
                 </span>
               </div>
-              <div className="hero-entrance inline-flex flex-wrap items-center justify-center gap-2 bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/30 dark:border-blue-400/30 rounded-3xl px-4 py-2 mb-6 opacity-0">
+              <div className="hero-entrance inline-flex flex-wrap items-center justify-center gap-2 bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/30 dark:border-blue-400/30 rounded-3xl px-4 py-2 mb-6">
                 <span className="w-2 h-2 shrink-0 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(6,182,212,0.8)] dark:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                 <span className="font-mono text-xs text-blue-800 dark:text-blue-200 text-center wrap-break-word">
                   production ready
@@ -184,13 +184,13 @@ export default function Hero() {
               </div>
             </section>
             <section className="flex gap-2">
-              <div className="hero-entrance inline-flex flex-wrap items-center justify-center gap-2 bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/30 dark:border-blue-400/30 rounded-3xl px-4 py-2 mb-6 opacity-0">
+              <div className="hero-entrance inline-flex flex-wrap items-center justify-center gap-2 bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/30 dark:border-blue-400/30 rounded-3xl px-4 py-2 mb-6">
                 <span className="w-2 h-2 shrink-0 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(6,182,212,0.8)] dark:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                 <span className="font-mono text-xs text-blue-800 dark:text-blue-200 text-center wrap-break-word">
                   built in Go
                 </span>
               </div>
-              <div className="hero-entrance inline-flex flex-wrap items-center justify-center gap-2 bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/30 dark:border-blue-400/30 rounded-3xl px-4 py-2 mb-6 opacity-0">
+              <div className="hero-entrance inline-flex flex-wrap items-center justify-center gap-2 bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/30 dark:border-blue-400/30 rounded-3xl px-4 py-2 mb-6">
                 <span className="w-2 h-2 shrink-0 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(6,182,212,0.8)] dark:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                 <span className="font-mono text-xs text-blue-800 dark:text-blue-200 text-center wrap-break-word">
                   bitcask-inspired
@@ -199,23 +199,24 @@ export default function Hero() {
             </section>
           </section>
 
-          <h1 className="hero-entrance font-display font-semibold text-[clamp(2.4rem,8vw,4.2rem)] leading-[1.05] md:leading-[0.95] text-blue-950 dark:text-white mb-5 opacity-0 break-words">
+          <h1 className="hero-entrance font-display font-semibold text-[clamp(2.4rem,8vw,4.2rem)] leading-[1.05] md:leading-[0.95] text-blue-950 dark:text-white mb-5 break-words">
+            <span className="sr-only">getMe: </span>
             High-Performance
             <br />
             <span className="lenis-title-accent text-blue-600 dark:text-blue-300">
-              Embeddable KV
+              Key-Value Store
             </span>
           </h1>
 
-          <p className="section-subtitle hero-entrance text-[1.05rem] text-blue-800/80 dark:text-blue-200/80 leading-relaxed max-w-130 mb-7 opacity-0">
-            The pure Go key-value store built for <strong>speed</strong>.{" "}
-            <strong>sub-microsecond</strong> latency,{" "}
+          <p className="section-subtitle hero-entrance text-[1.05rem] text-blue-800/80 dark:text-blue-200/80 leading-relaxed max-w-130 mb-7">
+            The open-source, local-first key-value store built in Go for <strong>speed</strong>.{" "}
+            <strong>Sub-microsecond reads</strong>,{" "}
             <strong>thread-safe</strong> embeddability, atomic compaction, and
             robust data integrity—accessible via Unix sockets, HTTP proxies, or
             directly in your Go binary.
           </p>
 
-          <div className="hero-entrance mb-10 max-w-130 w-full opacity-0">
+          <div className="hero-entrance mb-10 max-w-130 w-full">
             <div className="flex items-center justify-between bg-blue-100/50 dark:bg-blue-900/20 border border-blue-300/30 dark:border-blue-400/20 hover:border-blue-400/50 dark:hover:border-blue-400/40 transition-colors rounded-xl p-1.5 pl-4 shadow-sm backdrop-blur-sm relative group overflow-hidden">
               <code className="flex-1 min-w-0 font-mono text-[0.75rem] md:text-[0.85rem] text-blue-900/90 dark:text-blue-100/90 truncate mr-2 select-all">
                 <span className="text-blue-500/60 dark:text-blue-400/60 mr-2 select-none shrink-0">
@@ -266,19 +267,14 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className="hero-entrance flex flex-wrap flex-col md:flex-row items-center gap-1 sm:gap-2 md:gap-4 mb-12 opacity-0">
-            {/* <Link href="#examples"
-            className="h-fit w-fit"  
-          > */}
+          <div className="hero-entrance flex flex-wrap flex-col md:flex-row items-center gap-1 sm:gap-2 md:gap-4 mb-12">
             <MagneticButton
               variant="primary"
               size="md"
               radius={60}
               strength={0.3}
               className="group bg-blue-600 dark:bg-blue-400 text-white !rounded-2xl shadow-[0_4px_24px_rgba(52,119,212,0.35)] hover:shadow-[0_8px_32px_rgba(52,119,212,0.45)] !border-none hover:bg-blue-700 dark:hover:bg-blue-600"
-              onClick={() => {
-                window.location.href = "#examples";
-              }}
+              href="#examples"
             >
               Get Started
               <svg
@@ -293,30 +289,25 @@ export default function Hero() {
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </MagneticButton>
-            {/* </Link> */}
-
-            {/* <Link href="https://github.com/AatirNadim/getMe" target="_blank"> */}
             <MagneticButton
               variant="outline"
               size="md"
               radius={60}
               strength={0.3}
               className="bg-blue-600/5 dark:bg-blue-400/10 !border-blue-600/30 dark:!border-blue-400/30 text-blue-900 dark:text-blue-50 !rounded-2xl hover:!border-blue-600/50 dark:hover:!border-blue-400/50 hover:rounded-4xl"
-              onClick={() => {
-                window.open("https://github.com/AatirNadim/getMe", "_blank");
-              }}
+              href="https://github.com/AatirNadim/getMe"
+              target="_blank"
             >
               <span className="w-4 h-4 flex">
                 <GithubIcon color="currentColor" />
               </span>
               View on GitHub
             </MagneticButton>
-            {/* </Link> */}
           </div>
 
           <div className="flex flex-wrap gap-4 sm:gap-8">
-            {stats.map((stat, i) => (
-              <div key={stat.label} className="hero-entrance opacity-0">
+            {stats.map((stat) => (
+              <div key={stat.label} className="hero-entrance">
                 <div className="font-display text-[1.6rem] font-extrabold text-blue-950 dark:text-white flex items-baseline">
                   {stat.isNumber ? (
                     <>
@@ -340,7 +331,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div ref={terminalRef} className="relative opacity-0 max-w-screen">
+        <div ref={terminalRef} className="relative max-w-screen">
           <div className="relative bg-white/90 dark:bg-blue-850/90 border border-blue-200/50 dark:border-blue-400/30 rounded-3xl overflow-hidden shadow-glow-md backdrop-blur-xl max-w-screen">
             <div className="bg-blue-50/80 dark:bg-blue-800/80 px-4 py-3 flex items-center gap-2 border-b border-blue-200/30 dark:border-blue-400/15">
               <div className="relative flex-1 text-center font-mono text-xs text-blue-500/80 dark:text-blue-300/60">
@@ -441,15 +432,8 @@ export default function Hero() {
             ref={iconRef}
             className="absolute -top-3 -right-3 md:-top-5 md:-right-5 w-20 h-20 md:w-25 md:h-25 rounded-2xl overflow-hidden border border-blue-400/30 shadow-glow-lg"
           >
-            <Link href="/">
-              <Image
-                src="/icon.png"
-                alt="getMe"
-                width={100}
-                height={100}
-                priority
-                className="rounded-sm"
-              />
+            <Link href="/" aria-label="getMe home">
+              <BrandIcon size={100} />
             </Link>
           </div>
         </div>

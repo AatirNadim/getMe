@@ -233,7 +233,7 @@ export default function Examples() {
     >
       <div ref={containerRef} className="examples-container grid lg:grid-cols-[1fr_1.2fr] gap-10 items-start w-full">
           <div
-            className="examples-left opacity-0"
+            className="examples-left"
           >
             <div className="flex gap-1 p-1 bg-white/60 dark:bg-blue-800/60 border border-blue-200/50 dark:border-blue-400/15 rounded-2xl mb-4 backdrop-blur-sm">
               {tabs.map((tab) => (
@@ -260,7 +260,7 @@ export default function Examples() {
           </div>
 
           <div
-            className="examples-right opacity-0 bg-white/98 dark:bg-blue-900/98 border border-blue-200/50 dark:border-blue-400/15 rounded-2xl overflow-hidden backdrop-blur-xl shadow-sm"
+            className="examples-right bg-white/98 dark:bg-blue-900/98 border border-blue-200/50 dark:border-blue-400/15 rounded-2xl overflow-hidden backdrop-blur-xl shadow-sm"
           >
             <div className="bg-blue-50/80 dark:bg-blue-800/80 px-4 py-2.5 flex items-center gap-2 border-b border-blue-200/50 dark:border-blue-400/15">
               <span className="w-2 h-2 rounded-full bg-green-500 dark:bg-green-400 animate-pulse" />

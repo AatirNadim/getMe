@@ -109,7 +109,7 @@ export default function Architecture() {
         className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-15 items-center w-full"
       >
         {/* Architecture Diagram Box */}
-        <div className="arch-diagram opacity-0 bg-white/90 dark:bg-blue-850/90 border border-(--border-medium) rounded-xl p-8 relative shadow-glow-md backdrop-blur-md">
+        <div className="arch-diagram bg-white/90 dark:bg-blue-850/90 border border-(--border-medium) rounded-xl p-8 relative shadow-glow-md backdrop-blur-md">
           <div className="text-center mb-4">
             <div className="font-mono text-[0.72rem] text-(--text-muted)">
               System Architecture
@@ -227,7 +227,7 @@ export default function Architecture() {
         {/* Features Column with Staggered Children */}
         <div className="arch-features-container">
           {/* Feature 1 */}
-          <div className="arch-feature opacity-0 flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
+          <div className="arch-feature flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
             <div className="w-9 h-9 rounded-sm bg-blue-200/50 dark:bg-blue-500/20 border border-(--border-subtle) flex items-center justify-center shrink-0 text-base">
               📝
             </div>
@@ -246,7 +246,7 @@ export default function Architecture() {
           </div>
 
           {/* Feature 2 */}
-          <div className="arch-feature opacity-0 flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
+          <div className="arch-feature flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
             <div className="w-9 h-9 rounded-sm bg-blue-200/50 dark:bg-blue-500/20 border border-(--border-subtle) flex items-center justify-center shrink-0 text-base">
               ⚡
             </div>
@@ -266,7 +266,7 @@ export default function Architecture() {
           </div>
 
           {/* Feature 3 */}
-          <div className="arch-feature opacity-0 flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
+          <div className="arch-feature flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
             <div className="w-9 h-9 rounded-sm bg-blue-200/50 dark:bg-blue-500/20 border border-(--border-subtle) flex items-center justify-center shrink-0 text-base">
               🔄
             </div>
@@ -286,7 +286,7 @@ export default function Architecture() {
           </div>
 
           {/* Feature 4 */}
-          <div className="arch-feature opacity-0 flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
+          <div className="arch-feature flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
             <div className="w-9 h-9 rounded-sm bg-blue-200/50 dark:bg-blue-500/20 border border-(--border-subtle) flex items-center justify-center shrink-0 text-base">
               📦
             </div>
@@ -301,7 +301,7 @@ export default function Architecture() {
           </div>
 
           {/* Feature 5 */}
-          <div className="arch-feature opacity-0 flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
+          <div className="arch-feature flex gap-4 py-5 border-b border-(--border-subtle) last:border-b-0">
             <div className="w-9 h-9 rounded-sm bg-blue-200/50 dark:bg-blue-500/20 border border-(--border-subtle) flex items-center justify-center shrink-0 text-base">
               🔌
             </div>

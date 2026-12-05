@@ -109,7 +109,7 @@ export default function McpServer() {
       <div ref={containerRef} className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-15 items-center w-full">
         {/* Visual Box */}
         <div
-          className="mcp-visual opacity-0 bg-white/90 dark:bg-blue-850/90 border border-blue-200/50 dark:border-blue-400/15 rounded-xl p-8 relative shadow-glow-md backdrop-blur-md"
+          className="mcp-visual bg-white/90 dark:bg-blue-850/90 border border-blue-200/50 dark:border-blue-400/15 rounded-xl p-8 relative shadow-glow-md backdrop-blur-md"
         >
           <div className="text-center mb-6">
             <div className="font-mono text-[0.72rem] text-blue-800/70 dark:text-blue-200/70 uppercase tracking-wide">
@@ -185,7 +185,7 @@ export default function McpServer() {
         <div className="mcp-features-container">
           {/* Feature 1 */}
           <div
-            className="mcp-feature opacity-0 flex gap-4 py-5 border-b border-blue-200/50 dark:border-blue-400/15 last:border-b-0"
+            className="mcp-feature flex gap-4 py-5 border-b border-blue-200/50 dark:border-blue-400/15 last:border-b-0"
           >
             <div className="w-10 h-10 rounded-md bg-blue-200/50 dark:bg-blue-500/20 border border-blue-300/50 dark:border-blue-400/30 flex items-center justify-center shrink-0">
               <svg className="w-5 h-5 text-blue-700 dark:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -204,7 +204,7 @@ export default function McpServer() {
 
           {/* Feature 2 */}
           <div
-            className="mcp-feature opacity-0 flex gap-4 py-5 border-b border-blue-200/50 dark:border-blue-400/15 last:border-b-0"
+            className="mcp-feature flex gap-4 py-5 border-b border-blue-200/50 dark:border-blue-400/15 last:border-b-0"
           >
             <div className="w-10 h-10 rounded-md bg-blue-200/50 dark:bg-blue-500/20 border border-blue-300/50 dark:border-blue-400/30 flex items-center justify-center shrink-0">
               <div className="w-5 h-5 text-blue-700 dark:text-blue-300"><PythonIcon /></div>
@@ -221,7 +221,7 @@ export default function McpServer() {
 
           {/* Feature 3 */}
           <div
-            className="mcp-feature opacity-0 flex gap-4 py-5 border-b border-blue-200/50 dark:border-blue-400/15 last:border-b-0"
+            className="mcp-feature flex gap-4 py-5 border-b border-blue-200/50 dark:border-blue-400/15 last:border-b-0"
           >
             <div className="w-10 h-10 rounded-md bg-blue-200/50 dark:bg-blue-500/20 border border-blue-300/50 dark:border-blue-400/30 flex items-center justify-center shrink-0">
               <svg className="w-5 h-5 text-blue-700 dark:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -112,13 +112,13 @@ export default function Community() {
   const titleContent = (
     <div className="community-title text-center mx-auto flex flex-col items-center">
       <div
-        className="opacity-0 inline-flex items-center gap-2 bg-green-600/10 dark:bg-green-400/8 border border-green-600/30 dark:border-green-400/20 text-green-700 dark:text-green-400 rounded-full px-4 py-1.5 text-[0.8rem] font-mono mb-6"
+        className="inline-flex items-center gap-2 bg-green-600/10 dark:bg-green-400/8 border border-green-600/30 dark:border-green-400/20 text-green-700 dark:text-green-400 rounded-full px-4 py-1.5 text-[0.8rem] font-mono mb-6"
       >
         ⬡ AGPLv3 Open Source
       </div>
 
       <h2
-        className="opacity-0 text-[1.8rem] min-[480px]:text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white mb-4 font-display leading-[1.1]"
+        className="text-[1.8rem] min-[480px]:text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white mb-4 font-display leading-[1.1]"
       >
         Powered by
         <br />
@@ -126,7 +126,7 @@ export default function Community() {
       </h2>
 
       <p
-        className="section-subtitle opacity-0 text-(--text-secondary) mt-4 leading-[1.7] text-[1.05rem] flex flex-col items-center gap-2 "
+        className="section-subtitle text-(--text-secondary) mt-4 leading-[1.7] text-[1.05rem] flex flex-col items-center gap-2 "
       >
         <span>getMe is licensed under AGPLv3. </span>
         <span className="text-center flex flex-col items-center ">
@@ -152,7 +152,7 @@ export default function Community() {
             className="community-links-container flex justify-center gap-4 flex-wrap mt-9 font-semibold"
           >
             {communityLinks.map((link, idx) => (
-              <div key={idx} className="community-link opacity-0">
+              <div key={idx} className="community-link">
                 <Link
                   href={link.href}
                   target="_blank"
