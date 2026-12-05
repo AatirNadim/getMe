@@ -21,53 +21,92 @@ This project contains SDKs for the following languages:
 
 Each SDK directory contains its own source code, build files, and dependencies, making them independent and easy to package and distribute.
 
-## General Design
+## Transport and configuration
 
-While implementations vary by language, all SDKs follow a similar design pattern:
+All clients send HTTP requests over a Unix domain socket. They require a running
+core server on the same host or in a container with a shared socket directory.
+The default path is `/tmp/getMeStore/sockDir/getMe.sock`.
 
-1. **Client Class/Struct**: Each SDK exposes a primary `Client` or `Service` object that manages the connection to the `getMe` server over a Unix Domain Socket (`.sock` file).
-2. **Core Methods**: The `Client` provides methods that map directly to the server's core operations. Depending on the language, these generally include:
-    - `get(key)`
-    - `getJson(key)` (or language equivalent)
-    - `batchGet(keys)`
-    - `put(key, value)`
-    - `putJson(key, json_value)` (or language equivalent)
-    - `batchPut(pairs)`
-    - `delete(key)`
-    - `batchDelete(keys)`
-    - `clearStore()`
-3. **UDS Communication**: Internally, the SDKs use an HTTP client configured to communicate over Unix Domain Sockets (UDS) instead of standard TCP to the `getMe` server's endpoints. They handle request creation, serialization of data (e.g., to JSON), and deserialization of responses.
-4. **Error Handling**: Errors from the server (e.g., "key not found") or network issues are translated into idiomatic error types or exceptions for the respective language.
+| Client | Socket configuration |
+|---|---|
+| Go | `GetMeClient.Init()` loads `.env`. If that file exists, `SOCKET_PATH` must be set. If it is absent, the default path is used, even if the process environment defines `SOCKET_PATH`. |
+| JavaScript/TypeScript | `GETME_SOCKET_PATH` environment variable, or the default path |
+| Python | `GETME_SOCK_PATH` environment variable (also loaded from `.env`), or the default path |
+| Java | Spring property `getme.store.socket-path`; set it explicitly in the consuming application |
 
-## 🚀 Advanced Release & Versioning Architecture
+## Current API coverage
 
-The `getMe` repository employs a highly sophisticated **Ephemeral Release Structure** for managing and publishing SDKs. We treat versioning as a deployment concern rather than a source control concern. This ensures an impeccably clean monorepo history and completely eliminates "version bump" commit clutter in the main branch.
+These notes describe the source in this checkout; a published release can differ.
+Values are strings. JSON helpers serialize documents into strings before storage.
+Batch writes can partially succeed and are not transactions.
 
-**Just by providing a bump-type (`major`, `minor`, `patch`), the CI/CD pipeline autonomously orchestrates the entire release lifecycle.** 
+| SDK | Implemented methods |
+|---|---|
+| Go | `Get`, `GetJSON`, `Put`, `PutJSON`, `Delete`, `ClearStore`, and batch get/put/delete methods. Batch methods accept JSON file paths or typed payloads via the `ForPayload` variants. |
+| JavaScript/TypeScript | `get`, `getJson`, `put`, `putJson`, `delete`, `clearStore`, `batchGet`, `batchPut`, `batchDelete`. Batch methods return typed result objects. `get` preserves the stored text; `getJson` parses it once. |
+| Python | `get`, `get_json`, `put`, `put_json`, `delete`, `clearStore`, `batch_get`, `batch_put`, `batch_delete`. Single writes return the core's plain-text confirmation; batch methods return parsed result dictionaries. |
+| Java | Reactive `GetMeService` methods returning Reactor `Mono` values: `get`, `put`, `delete`, `batchGet`, `batchPut`, `batchDelete`, `clearStore`. `batchGet` accepts a key list or a local JSON file path. No JSON convenience methods are implemented. |
 
-### The Magic Behind the Scenes
+All four SDKs cover the seven core endpoints: `GET /get`, `POST /put`,
+`DELETE /delete`, `DELETE /clearStore`, `POST /batch-put`, `POST /batch-get`,
+and `DELETE /batch-delete`. See the
+[server API table](../server/README.md#http-api-over-the-socket) for payloads.
 
-1. **Clean `main` Branch**: Source files in the `main` branch (such as `package.json`, `pyproject.toml`, or `build.gradle.kts`) are deliberately kept at a base or placeholder version. They are *never* permanently bumped.
-2. **The Detached Commit Strategy**: When a new release is triggered via GitHub Actions, the pipeline checks out the repository into a **detached HEAD** state.
-3. **Dynamic Orchestration**: 
-   - The workflow analyzes the git history to find the latest tag for the specific SDK.
-   - It intelligently calculates the next semantic version based on your chosen bump-type.
-   - It mutates the necessary configuration files *in memory* on the detached commit.
-4. **End-to-End Automation**: The workflow tags the detached commit, automatically generates a comprehensive changelog, drafts a GitHub Release, and finally pushes the built artifacts to the respective public registries (npm, PyPI, Maven Central).
+Batch reads return `found`, `notFound`, and `errors`. Batch writes and deletes
+return `successful` and `failed`. Java's existing `getErrors()` accessor on
+`BatchPutResult` and `BatchDeleteResult` maps to the wire field `failed`, preserving
+its public accessor name. A successful HTTP response can still contain per-key
+failures; inspect the batch result.
 
-Because this entire process happens on a detached HEAD, the version bump commits are **never merged back** into `main`. The release tag exists strictly as an immutable snapshot for distribution.
+## Testing SDKs
 
-### 🔍 Exploring the Workflows
+Run commands from the respective SDK directory after installing its dependencies:
 
-If you want to see how this powerful automation is wired together, check out the following GitHub Actions workflows:
-- **[`reusable-sdk-release.yml`](../.github/workflows/reusable-sdk-release.yml)**: The core engine that calculates versions, mutates files, and tags detached commits.
-- **[`reusable-release-drafter.yml`](../.github/workflows/reusable-release-drafter.yml)**: Automatically generates changelogs and drafts the GitHub Release.
-- **Language-specific pipelines**: Look at [`publish-js-sdk.yml`](../.github/workflows/publish-js-sdk.yml), [`publish-python-sdk.yml`](../.github/workflows/publish-python-sdk.yml), or [`publish-java-sdk.yml`](../.github/workflows/publish-java-sdk.yml) to see how the code is verified, built, and pushed to public registries!
+| SDK | Command |
+|---|---|
+| Go | `go test ./...` (build check; this module currently has no unit tests) |
+| JavaScript/TypeScript | `npm test` (builds TypeScript and runs Unix-socket contract tests) |
+| Python | `PYTHONPATH=src python -m unittest discover -s tests -v` |
+| Java | `./gradlew test` with Java 21 available |
 
-### ⚠️ Important Note for Contributors
+The Python tests mock HTTP responses. JavaScript tests use temporary Unix sockets;
+Java tests use a local HTTP test server. These contract tests do not require the
+core daemon or access to a production store.
 
-**Do not manually bump versions in your Pull Requests.** 
+## Advanced Release & Versioning Architecture
 
-If you are contributing code to an SDK, leave the version configuration files exactly as they are. The CI/CD pipeline handles all version calculations, file bumping, and distribution dynamically upon release.
+Release workflows calculate the next version from module-prefixed Git tags and a
+manual `major`, `minor`, or `patch` input. They push release tags without merging
+version changes into `main`.
 
-For detailed implementation and usage instructions, please refer to the source code within each SDK's directory.
+For JavaScript, Python, and Java:
+
+1. The language workflow checks that it is running from `main` and verifies a build.
+2. [`reusable-sdk-release.yml`](../.github/workflows/reusable-sdk-release.yml)
+   calculates a tag such as `sdks/pythonSdk/v0.1.0` and edits the SDK configuration
+   files on disk in the CI checkout.
+3. It detaches HEAD, commits staged version changes if needed, and pushes only
+   the release tag.
+4. [`reusable-release-drafter.yml`](../.github/workflows/reusable-release-drafter.yml)
+   creates a GitHub Release with a path-scoped changelog. Despite its filename,
+   it does not pass `--draft` to `gh release create`, so the release is published.
+5. The language workflow checks out that tag, builds, and publishes to npm,
+   PyPI, or Maven Central.
+
+The language workflows are
+[`publish-js-sdk.yml`](../.github/workflows/publish-js-sdk.yml),
+[`publish-python-sdk.yml`](../.github/workflows/publish-python-sdk.yml), and
+[`publish-java-sdk.yml`](../.github/workflows/publish-java-sdk.yml). Build
+verification is not a guarantee that every SDK method is covered by tests; the
+Java workflow explicitly skips tests.
+
+Go uses a separate
+[`release-go-sdk.yml`](../.github/workflows/release-go-sdk.yml). It calculates
+versions for `utils`, `commons`, and `sdks/goSdk`, removes local replacement
+paths from the release configurations, updates dependency versions, and tags a
+detached commit. It then checks remote module resolution and creates the Go SDK
+GitHub Release. Go modules are distributed through repository tags, rather than
+an npm/PyPI/Maven publication step.
+
+Do not manually bump SDK versions in pull requests; the release workflows manage
+those changes.

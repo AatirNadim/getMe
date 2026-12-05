@@ -1,67 +1,112 @@
 # getMe Storage Server
 
-This directory contains the core of the getMe key-value store: a high-performance, persistent storage engine written in Go. It is designed based on the principles of the Bitcask paper, prioritizing high write throughput and fast read access.
+The Go server exposes a Bitcask-inspired, log-structured key-value store over HTTP
+on a Unix domain socket. The default socket is
+`/tmp/getMeStore/sockDir/getMe.sock`.
 
-When started in a terminal, the executable prints a large `getme-core` wordmark
-before its startup logs, in matching double-stroke lettering. The entire name
-shares the landing site's blue/cyan gradient, including the hyphen and suffix.
-The full banner uses the same upright font as `getme-cli` and fits within 80 columns.
-Set `NO_COLOR=1` or `TERM=dumb` for a plain-text banner. Redirecting or piping
-stdout omits the banner so it does not appear in collected daemon logs.
-Preview it without starting the server with `go run . -h` from this directory.
+## Running locally
+
+From this directory, run `./init-server-local.sh` as your regular user. It builds
+`dist/getMeMod`, prepares directories, starts the logging containers with Docker
+Compose, and runs the server in the foreground. Go 1.23.1 or newer and Docker
+Compose are required. The data-directory helper invokes `sudo` internally;
+**do not run the init script with `sudo`**.
+
+The executable prints a `getme-core` banner when stdout is a terminal. Set
+`NO_COLOR=1` or `TERM=dumb` for plain text. Piping stdout omits the banner.
+Run `go run . -h` to preview the banner and flags without starting the server.
+
+Default paths are defined in [`store/utils/constants/index.go`](./store/utils/constants/index.go):
+
+| Purpose | Path |
+|---|---|
+| Segment files | `/var/lib/getMeStore/dataDir/segments` |
+| Compaction staging | `/var/lib/getMeStore/dataDir/compactedSegments` |
+| Application log | `/tmp/getMeStore/dumpDir/index.log` |
+
+For container setup, see the [root README](../README.md#option-b-full-docker-compose-stack).
+For log collection and Grafana, see the [logging README](./utils/logger/README.md).
 
 ## Architecture
 
-The server's storage engine is built on a log-structured hash table model. This means that all data is written sequentially to an append-only log file, and an in-memory hash table (`HashTable`) is used as an index to quickly locate data on disk.
+- [`store/store.go`](./store/store.go) exposes `Put`, `Get`, `Delete`, `BatchPut`,
+  `BatchGet`, `BatchDelete`, and `Clear`, and applies compaction results.
+- [`store/core/hashTable.go`](./store/core/hashTable.go) holds a mutex-protected
+  map from keys to segment ID, entry offset, timestamp, and value size.
+- [`store/core/segment.go`](./store/core/segment.go) appends records and reads
+  them through open file handles using `ReadAt`.
+- [`store/core/segmentManager.go`](./store/core/segmentManager.go) loads segments,
+  rebuilds the index, rotates segments, and coordinates compaction.
+- [`store/core/compactedSegmentManager.go`](./store/core/compactedSegmentManager.go)
+  writes replacement segments in the staging directory.
+- [`src/`](./src/) creates the socket, registers routes, and handles HTTP requests.
 
-### Key Components
+### Record format and persistence
 
-- **`store.go`**: This is the main entry point and public API for the storage engine. It orchestrates the interactions between the hash table and the segment manager. It exposes methods like `Put`, `Get`, `Delete`, and `BatchPut`.
+[`Entry`](./store/core/entry.go) serializes a 16-byte header followed by key and
+value bytes. The header contains an 8-byte nanosecond timestamp, a 4-byte key
+length, and a 4-byte value length, all in little-endian order. There is no CRC
+field. A zero value length represents a deletion tombstone; use non-empty values.
 
-- **`core/`**: This directory contains the heart of the storage engine.
-  - **`hashTable.go`**: A thread-safe, in-memory map that stores keys and their corresponding locations on disk (Segment ID, offset, size). It provides fast lookups for read operations.
-  - **`segment.go`**: Represents a single log file on disk. All writes are appended to the active segment. Once a segment reaches its maximum size, it becomes immutable and a new active segment is created.
-  - **`segmentManager.go`**: Manages the collection of all segment files. It handles writing data to the active segment, reading data from older segments, and orchestrating the compaction process.
-  - **`entry.go`**: Defines the data structure for a single key-value record as it is serialized to disk. This includes the key, value, timestamp, and a CRC checksum for data integrity.
-  - **`compactedSegmentManager.go`**: Manages the process of compaction. It reads data from older, "dirty" segments, writes only the latest value for each key into new, clean, segments, and then facilitates the atomic swap of the old segments for the new ones.
+On startup, the manager scans the main segment files to rebuild the in-memory
+index, then removes tombstones from the index. Writes use file `Write` calls
+without an explicit `fsync`, so an acknowledged write is not a guarantee of
+durability across a power loss. Batch writes are chunked and may partially
+succeed; they are not transactions.
 
-- **`src/`**: This directory contains the networking layer that exposes the storage engine.
-  - **`server.go`**: Implements the primary server logic, handling incoming requests.
-  - **`muxHandler.go`**: Manages the request routing and dispatches commands to the appropriate store methods.
-  - **`socket.go`**: (If applicable) Contains logic for handling Unix socket connections for local, high-performance inter-process communication.
+### Write and read paths
 
+The diagram shows successful single-key operations. HTTP controllers call the
+same store methods. `BatchPut` instead serializes entries into buffers of up to
+64 KiB before flushing them through `SegmentManager.FlushBuffer` (an individual
+large entry can exceed this buffer target).
 
-![image](../utils/assets/core_server_uml.png)
+![getMe core server flow](../utils/assets/core_server_uml.png)
 
-> **Observability Spotlight:** The logging stack that monitors the server lives in [`utils/logger/`](./utils/logger/) with a dedicated overview in [`utils/logger/README.md`](./utils/logger/README.md). It explains how Grafana Alloy tails the application logs, ships them to Loki, and exposes dashboards in Grafana. If you are running the server locally, start the stack with `docker-compose.logging.yml` from that directory to capture structured logs into `/tmp/getMeStore/dumpDir` for live inspection.
-
-## Core Concepts
-
-### Write Path
-
-1. A `Put` or `BatchPut` request arrives at the `Store`.
-2. The key-value pair(s) are serialized into the `Entry` format.
-3. The `SegmentManager` appends this serialized data to the current active `Segment` file.
-4. The `SegmentManager` returns the disk location (Segment ID and offset) of the new data.
-5. The `Store` updates the in-memory `HashTable` with the key and its new location.
-
-This append-only design makes writes extremely fast, as it avoids slow, random disk writes.
-
-### Read Path
-
-1. A `Get` request for a key arrives at the `Store`.
-2. The `Store` performs a fast lookup in the `HashTable`.
-3. If the key exists, the `HashTable` returns the disk location (Segment ID and offset).
-4. The `SegmentManager` opens the corresponding `Segment` file and reads the value directly from the given offset.
+A read may retry its index lookup if compaction removed the original segment.
+It does not reopen a file on every request or guarantee a single disk seek.
 
 ### Compaction
 
-Over time, as keys are updated or deleted, the segment files will contain stale data. The compaction process is a background task that cleans up this old data:
+Compaction is triggered during segment rotation when the segment count exceeds
+10. It selects up to five inactive segments and runs in the background, with one
+compaction worker allowed at a time. Segment size and entry-count targets are
+100 KiB and 10,000 entries; single-record writes can cross the size target before
+the next rotation.
 
-1. The `SegmentManager` identifies several old, inactive segments to be compacted.
-2. It iterates through these segments, reading every key-value pair.
-3. For each key, it checks the main `HashTable` to see if the data is still the latest version.
-4. Only the latest, "live" data is written to new, clean, "compacted" segment files.
-5. Once complete, the `SegmentManager` atomically updates the `HashTable` to point to the new locations and then safely deletes the old segment files.
+The worker builds an index of the latest records **within the selected segments**,
+including tombstones. It does not filter each record against the live global
+index before copying. The store later merges the result using timestamp and
+location ordering, removes indexed tombstones, and asks the manager to delete
+the old files. Moving files, merging the index, and deleting files are separate
+steps, not one atomic filesystem transaction.
 
-This process reclaims disk space and keeps read performance high by reducing the amount of stale data the system needs to scan over during startup.
+## HTTP API over the socket
+
+Routes are registered in [`src/muxHandler.go`](./src/muxHandler.go). Values are
+strings; JSON helpers in clients serialize JSON documents into those strings.
+
+| Method | Route | Input |
+|---|---|---|
+| GET | `/get` | `?key=...` |
+| POST | `/put` | `{"key":"mykey","value":"hello"}` |
+| DELETE | `/delete` | `?key=...` |
+| DELETE | `/clearStore` | No body; clears the entire store |
+| POST | `/batch-put` | `{"key1":"value1","key2":"value2"}` |
+| POST | `/batch-get` | `{"keys":["key1","key2"]}` |
+| DELETE | `/batch-delete` | `{"keys":["key1","key2"]}` |
+
+For example, with the server running:
+
+```bash
+curl --unix-socket /tmp/getMeStore/sockDir/getMe.sock -H 'Content-Type: application/json' -d '{"key":"mykey","value":"hello"}' http://unix/put
+curl --unix-socket /tmp/getMeStore/sockDir/getMe.sock 'http://unix/get?key=mykey'
+```
+
+The optional TCP HTTP proxy has different batch and clear route names; see its
+setup in the [root README](../README.md#http-proxy).
+
+## Tests
+
+Run `go test ./...` here for this module. Controller tests and engine benchmarks
+are in the separate [`tests` module](./tests/README.md), so run them there too.
