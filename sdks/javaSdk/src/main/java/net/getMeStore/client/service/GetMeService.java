@@ -2,12 +2,17 @@ package net.getMeStore.client.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 import net.getMeStore.client.config.Env;
 import net.getMeStore.client.config.UdsHandler;
 import net.getMeStore.client.models.AppendRequestPayload;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import net.getMeStore.client.models.BatchGetResult;
 import net.getMeStore.client.models.BatchPutResult;
@@ -29,15 +34,29 @@ public class GetMeService {
     public Mono<String> get(String key) {
         return udsWebClient
                 .get()
-                .uri(uriBuilder -> uriBuilder.path("/get").queryParam("key", key).build())
+                .uri(uriBuilder -> uriBuilder.path("/get").queryParam("key", "{key}").build(key))
                 .retrieve()
                 .bodyToMono(String.class);
     }
 
+    /** Reads a local JSON file containing a keys array and posts it to the core. */
     public Mono<BatchGetResult> batchGet(String jsonPath) {
+        return Mono.fromCallable(() -> Files.readString(Path.of(jsonPath)))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(this::batchGetPayload);
+    }
+
+    /** Retrieves keys using the core's POST /batch-get endpoint. */
+    public Mono<BatchGetResult> batchGet(List<String> keys) {
+        return batchGetPayload(Map.of("keys", keys));
+    }
+
+    private Mono<BatchGetResult> batchGetPayload(Object payload) {
         return udsWebClient
-                .get()
-                .uri(uriBuilder -> uriBuilder.path("/batch-get").queryParam("jsonPath", jsonPath).build())
+                .post()
+                .uri("/batch-get")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(payload)
                 .retrieve()
                 .bodyToMono(BatchGetResult.class);
     }
@@ -65,7 +84,7 @@ public class GetMeService {
     public Mono<String> delete (String key) {
         return udsWebClient
                 .delete()
-                .uri(uriBuilder -> uriBuilder.path("/delete").queryParam("key", key).build())
+                .uri(uriBuilder -> uriBuilder.path("/delete").queryParam("key", "{key}").build(key))
                 .retrieve()
                 .bodyToMono(String.class);
     }
@@ -84,7 +103,7 @@ public class GetMeService {
         return udsWebClient
                 .delete()
                 .uri(
-                uriBuilder -> uriBuilder.path("/clear").build())
+                uriBuilder -> uriBuilder.path("/clearStore").build())
                 .retrieve()
                 .bodyToMono(String.class);
     }

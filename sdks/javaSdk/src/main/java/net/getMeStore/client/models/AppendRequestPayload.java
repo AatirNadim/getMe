@@ -10,9 +10,9 @@ import lombok.Setter;
 @Setter
 public class AppendRequestPayload {
 
-    @JsonProperty("Key")
+    @JsonProperty("key")
     String Key;
-    @JsonProperty("Value")
+    @JsonProperty("value")
     String Value;
 
 

@@ -36,7 +36,7 @@
 
 ## 📖 Overview
 
-`getMe` is a persistent, embeddable key-value store written in Go. It is inspired by the design of Bitcask and is optimized for high write throughput and low-latency reads.
+`getMe` is a persistent, local-first key-value store written in Go. Its storage package can be used in-process, while the CLI and SDKs connect to a separate server. It is inspired by the design of Bitcask and is optimized for high write throughput and low-latency reads.
 
 It uses a log-structured storage approach, ensuring that all data is appended sequentially. It uses Unix Domain Sockets (UDS) for incredibly fast local inter-process communication, alongside several interfaces like an HTTP proxy, a CLI, and a Model Context Protocol (MCP) server for LLMs.
 
@@ -52,7 +52,7 @@ This project is a monorepo containing the core storage server, multiple client i
 - **[`http-proxy-go/`](./http-proxy-go/)**: An HTTP server built using the `goSdk` that exposes the core engine's Unix Domain Socket connection over standard HTTP routes.
 - **[`mcp-server/`](./mcp-server/)**: A Model Context Protocol (MCP) server that exposes the `getMe` database as tools to Large Language Models (like Claude or Cursor).
 - **[`commons/`](./commons/)**: Shared code, socket paths, types, and constants used across the monorepo to ensure consistency.
-- **[`utils/`](./utils/)**: Shared utility packages, including logging stack configurations (Loki + Alloy + Grafana).
+- **[`utils/`](./utils/)**: Shared console logger. The Loki + Alloy + Grafana configuration lives in [`server/utils/logger/`](./server/utils/logger/).
 
 > **Spotlight:** The curated inner docs are the quickest way to understand the system end-to-end. Start with [`server/README.md`](./server/README.md) for architecture fundamentals, then explore the `cli` and `mcp-server` modules for integrations.
 
@@ -63,8 +63,8 @@ This project is a monorepo containing the core storage server, multiple client i
 The storage engine relies on a few core principles:
 
 - **Log-Structured Storage**: All data is written to an append-only log file. This makes writes extremely fast as it avoids slow, random disk I/O.
-- **In-Memory Hash Index**: A hash table is kept in memory, mapping each key to the exact location of its value on disk. This allows for very fast read operations (typically one disk seek).
-- **Compaction**: A background process that periodically cleans up old, stale data from the log files to reclaim disk space.
+- **In-Memory Hash Index**: A hash table maps each key to its segment and record offset. Reads use that location to read the record header and contents through an open file handle.
+- **Compaction**: Segment rotation can trigger a background worker that consolidates the latest records within a group of inactive segments to reclaim space.
 - **Fast Local Transport**: Communication is done predominantly via Unix Domain Sockets, avoiding standard TCP overhead locally.
 
 <!-- --- -->
@@ -74,6 +74,10 @@ The storage engine relies on a few core principles:
 ### Running the Server
 
 The repository ships with helper scripts to bootstrap the environment.
+
+The commands below start from the repository root in separate terminals. Go
+modules require Go 1.23.1 or newer. The full server setup also requires Docker
+with Docker Compose and a Unix-like environment supporting Unix domain sockets.
 
 #### Option A: Local binaries + logging stack
 
@@ -90,14 +94,23 @@ This script builds the Go binary into `server/dist/`, prepares data/log/socket d
 
 #### Option B: Full Docker Compose stack
 
-From the same `server` directory run:
+From the repository root, prepare the socket directory and launch Compose:
 
 ```bash
 cd server
-./init-server-docker.sh
+mkdir -p /tmp/getMeStore/sockDir
+export currentUserId=$(id -u)
+export currentGroupId=$(id -g)
+docker compose up -d --build
 ```
 
-This ensures host directories exist, exports your UID/GID, and invokes `docker compose up --build` to run everything in containers.
+Compose builds the all-in-one image (storage server, HTTP proxy, and CLI) and
+starts Loki, Alloy, and Grafana alongside it. Its HTTP proxy port is not published
+by this Compose file; host clients can use the bind-mounted Unix socket. Run
+`docker compose down` from `server/` to stop the stack.
+
+The commands above bypass `init-server-docker.sh`, which currently has an
+unclosed shell function and fails Bash syntax validation.
 
 ### Using the CLI
 
@@ -121,6 +134,11 @@ go run main.go -port 8080
 
 This will allow you to run `curl http://localhost:8080/get?key=mykey`.
 
+The proxy requires a running core server. Its routes are `/get`, `/put`,
+`/delete`, `/batchGet`, `/batchPut`, `/batchDelete`, and `/clear`. The core socket
+API instead uses hyphenated batch routes and `/clearStore`; see the
+[server API table](./server/README.md#http-api-over-the-socket).
+
 ### MCP Server
 
 `getMe` can be used by LLM clients (like Claude Desktop) through the Model Context Protocol.
@@ -136,18 +154,23 @@ uv run getme-mcp-server
 
 ## 📊 Running Benchmarks & Tests
 
-To ensure no performance regressions or to stress test the database:
+Run `go test ./...` from each module you want to check, for example `server/`,
+`cli/`, or `sdks/goSdk/`. The repository root has a `go.work`, but no root
+`go.mod`; root-level `go test ./...` does not cover the workspace.
 
-1. Navigate to the specific module (e.g., `server`).
-2. Run standard tests:
-   ```bash
-   go test ./...
-   ```
-3. Run benchmarks:
-   ```bash
-   go test -bench . ./...
-   ```
-   (Note: For heavier stress/correctness testing, look into `server/tests/`).
+Controller tests and storage benchmarks are in the separate `server/tests`
+module. Proxy handler tests are in `http-proxy-go/tests`. Parent-module tests do
+not recurse into these nested modules.
+
+```bash
+# From the repository root
+(cd server/tests && go test ./...)
+(cd http-proxy-go/tests && go test ./...)
+(cd server/tests && go test -run '^$' -bench . -benchmem ./...)
+```
+
+For builds and tests without the local workspace, set `GOWORK=off` and run each
+module separately. See the [test suite README](./server/tests/README.md).
 
 <!-- --- -->
 
@@ -160,10 +183,14 @@ SDKs are available across different languages. Find them in the `sdks/` director
 - [**Python SDK**](./sdks/pythonSdk/)
 - [**Java SDK**](./sdks/javaSdk/)
 
-All SDKs interface directly with the Unix Domain Socket to provide optimal latency.
+All SDKs use HTTP over the Unix domain socket and cover the seven core endpoints.
+Method names, JSON helpers, and configuration names differ; see the
+[SDK API coverage](./sdks/README.md#current-api-coverage).
 
-**⚠️ Note on SDK Releases**: SDK versioning and publishing is managed automatically via an **Ephemeral Release Structure**. The CI/CD pipelines autonomously orchestrate the entire release lifecycle—from creating detached commits and tagging them, to generating changelogs and pushing builds to public registries—all from a single bump-type trigger. This keeps the `main` branch entirely clean of meaningless version-bump commits. 
-*If you are exploring the code or contributing, **do not manually bump versions** in PRs. You can read more about this advanced architecture in the [SDKs README](./sdks/README.md#advanced-release--versioning-architecture).*
+**SDK releases:** GitHub Actions calculates versions from a `major`, `minor`, or
+`patch` input and pushes release tags without merging version changes back into
+`main`. Do not manually bump SDK versions in PRs. See the
+[release workflow details](./sdks/README.md#advanced-release--versioning-architecture).
 
 <!-- --- -->
 

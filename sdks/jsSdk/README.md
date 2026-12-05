@@ -15,6 +15,8 @@
   - [Connecting the SDK to the Core Engine](#connecting-the-sdk-to-the-core-engine)
   - [Why manage the core engine separately?](#why-manage-the-core-engine-separately)
 - [Installation & Usage](#-installation--usage)
+- [Current API Coverage](#current-api-coverage)
+- [Tests](#tests)
 - [Other Available SDKs](#-other-available-sdks)
 - [Links and Resources](#-links-and-resources)
 - [License](#-license)
@@ -29,14 +31,14 @@ The official JavaScript/TypeScript client library for the **getMe** key-value st
 
 ## 🧠 About getMe Core Engine
 
-`getMe` is a persistent, embeddable key-value store written in Go. It is heavily inspired by the design of Bitcask and is optimized for high write throughput and low-latency reads.
+`getMe` is a persistent, local-first key-value store written in Go. It is heavily inspired by the design of Bitcask and is optimized for high write throughput and low-latency reads.
 
 The engine runs on a few core principles:
 
 - **Log-Structured Storage**: All data is written to an append-only log file, maximizing write speed by avoiding slow, random disk I/O.
-- **In-Memory Hash Index**: A hash table is maintained in memory mapping each key to its exact on-disk location, enabling single disk seek lookups.
-- **Compaction**: A background process that periodically removes stale data to reclaim disk space.
-- **Batch Operations**: A batch API amortizes the cost of writes, allowing for extremely high ingestion rates.
+- **In-Memory Hash Index**: A hash table is maintained in memory mapping each key to its exact on-disk location, allowing direct record reads without scanning the log.
+- **Compaction**: A background worker triggered during segment rotation consolidates records from inactive segments.
+- **Batch Operations**: Batch writes buffer multiple entries per request. Inspect the result for per-key failures.
 
 For a deep dive into the architecture, please refer to the [Root README](https://github.com/AatirNadim/getMe/blob/main/README.md) and the [Server README](https://github.com/AatirNadim/getMe/blob/main/server/README.md).
 
@@ -48,17 +50,19 @@ For a deep dive into the architecture, please refer to the [Root README](https:/
 
 ### Running the Core Engine via Docker
 
-You can use the official Docker image hosted on [DockerHub (aatir0docking/getme)](https://hub.docker.com/r/aatir0docking/getme).
-
-For maximum performance and isolation, using the pre-built Core Server image is recommended. You must bind-mount the socket directory to your local machine (`-v /tmp/getMeStore/sockDir:/tmp/getMeStore/sockDir`) so your application can communicate with the engine over the Unix Domain Socket:
+From this SDK directory in a repository checkout, build the core-only image with
+IDs matching your host user, then share the socket directory:
 
 ```bash
-docker run -d \
-  --name getme-engine \
-  -v getme_data:/var/lib/getMeStore \
-  -v /tmp/getMeStore/sockDir:/tmp/getMeStore/sockDir \
-  aatir0docking/getme.server:latest
+mkdir -p /tmp/getMeStore/sockDir
+docker build --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" -t getme.server -f ../../ContainerFile.server ../..
+docker run -d --name getme-engine -v getme_data:/var/lib/getMeStore/dataDir -v /tmp/getMeStore/sockDir:/tmp/getMeStore/sockDir getme.server
 ```
+
+The socket directory must be writable by the container user. Existing bind mounts
+and data volumes retain their ownership; build arguments do not change them.
+See the [core container guide](https://github.com/AatirNadim/getMe/blob/main/DOCKERHUB_SERVER.md)
+for image details. The transport is HTTP over UDS, with no TCP port required.
 
 ### Connecting the SDK to the Core Engine
 
@@ -73,8 +77,8 @@ To connect your JS/TS SDK to the core engine:
 
 Decoupling the database engine from the JavaScript logic provides several critical advantages:
 
-- **Performance & Isolation**: The core engine heavily utilizes memory for its hash index and performs continuous background disk I/O for compaction. Running it separately prevents the storage engine from starving your Node.js application (and V8 garbage collector) of memory or compute resources (and vice-versa).
-- **Independent Scaling**: You can scale your Node.js applications dynamically while connecting to a centralized, standalone `getMe` instance.
+- **Separate Runtime**: The storage engine manages its index and disk I/O in its own Go process. It still shares host resources unless you configure resource limits.
+- **Multiple Local Clients**: Multiple Node.js processes can share one server when they can access the same Unix socket.
 - **Polyglot Ecosystems**: A decoupled server can serve multiple applications simultaneously, even if those applications are built across entirely different technology stacks.
 
 <!-- --- -->
@@ -100,7 +104,7 @@ export GETME_SOCKET_PATH=/tmp/getMeStore/sockDir/getMe.sock
 ```typescript
 import { GetMeClient } from "getme-js-sdk";
 
-const client = new GetMeClient(); // Connects automatically using GETME_SOCKET_PATH
+const client = new GetMeClient(); // Configures HTTP over UDS using GETME_SOCKET_PATH
 
 async function run() {
   // Store a value
@@ -111,10 +115,57 @@ async function run() {
   console.log("Value:", value);
 }
 
-run();
+run().catch(console.error);
 ```
 
 <!-- --- -->
+
+## Current API coverage
+
+The client implements `get`, `getJson`, `put`, `putJson`, `delete`, `clearStore`,
+`batchGet`, `batchPut`, and `batchDelete`. Requests are sent when methods are
+called; constructing the client does not verify server connectivity.
+
+`get` returns raw stored text, including JSON-looking strings such as `42` or
+`{"name":"Ada"}`. `getJson<T>` parses that text once. `putJson` serializes a value
+before passing it to `put`.
+
+| Method | Core endpoint | Result |
+|---|---|---|
+| `batchPut(pairs)` | `POST /batch-put` | `BatchPutResult`: `successful` count and `failed` map |
+| `batchGet(keys)` | `POST /batch-get` | `BatchGetResult`: `found`, `notFound`, and `errors` |
+| `batchDelete(keys)` | `DELETE /batch-delete` | `BatchDeleteResult`: `successful` count and `failed` map |
+
+The package exports these result types. Batch get/delete methods send
+`{"keys":[...]}`; batch put sends an object mapping keys to string values. A batch
+can partially succeed, so inspect the returned failure map.
+
+Using the client from the basic example:
+
+```typescript
+async function runBatch() {
+  const written = await client.batchPut({ key1: "value1", key2: "value2" });
+  console.log(written.successful, written.failed);
+  const result = await client.batchGet(["key1", "missing"]);
+  console.log(result.found, result.notFound, result.errors);
+  await client.batchDelete(["key1", "key2"]);
+}
+
+runBatch().catch(console.error);
+```
+
+These notes describe the source checkout; published packages can differ.
+
+## Tests
+
+From this SDK directory, after installing dependencies, run:
+
+```bash
+npm test
+```
+
+This builds TypeScript and runs contract tests against temporary Unix sockets.
+The tests do not require a running core server.
 
 ## 📦 Other Available SDKs
 

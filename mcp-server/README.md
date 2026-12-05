@@ -41,60 +41,66 @@ Add the following to your `claude_desktop_config.json`:
 }
 ```
 
-### Opencode Configuration
+### OpenCode Configuration
 
-For **Opencode**, the MCP configuration format differs slightly from Claude. Add the following to your `opencode.json` (or `~/.config/opencode/opencode.json`):
+For [OpenCode V2](https://opencode.ai/docs/mcp-servers/), configure a local server
+under `mcp.servers` in `opencode.json` or `opencode.jsonc`:
 
 ```json
 {
   "mcp": {
-    "getme": {
-      "type": "local",
-      "command": ["uvx", "getme-mcp-server"],
-      "env": {
-        "GETME_SOCKET_PATH": "/tmp/getMeStore/sockDir/getMe.sock",
-        "GETME_KEY_PREFIX": "agent-context:",
-        "GETME_READ_ONLY": "false"
+    "servers": {
+      "getme": {
+        "type": "local",
+        "command": ["uvx", "getme-mcp-server"],
+        "environment": {
+          "GETME_SOCKET_PATH": "/tmp/getMeStore/sockDir/getMe.sock",
+          "GETME_KEY_PREFIX": "agent-context:",
+          "GETME_READ_ONLY": "false"
+        }
       }
     }
   }
 }
 ```
 
-**Key differences from Claude:**
-- Uses `"mcp"` at the top level instead of `"mcpServers"`.
-- Requires `"type": "local"`.
-- The `command` is an array that includes both the executable and its arguments (e.g., `["uvx", "getme-mcp-server"]`), whereas Claude separates them into `"command"` (string) and `"args"` (array).
+OpenCode V1 places `getme` directly under `mcp`, without the `servers` wrapper.
+Both versions use `environment` for environment variables and an array for
+`command`. Claude Desktop instead uses `env` and separate `command`/`args` fields.
 
 ### Core Engine Lifecycle & Management
 
 The MCP Server acts as a client bridge to the `getMe` database and **does not manage the lifecycle of the core engine daemon**.
 
-- **Manual Startup:** If you manually start the `getMe` core engine, you are responsible for terminating it.
-- **Client/Agent Startup:** If an MCP-compatible client (or an AI agent) runs an initialization script to start the database server, the daemon runs independently. When you close the MCP client, the `getme-mcp-server` process will cleanly terminate, **but the `getMe` core engine daemon will continue running in the background.** It falls on the user to manually terminate the daemon when it is no longer needed.
+A server started with the CLI's `start-server` command runs in the background
+and can be stopped with `stop-server`. The local init script runs the core server
+in the foreground. Docker containers follow their own lifecycle. Closing an MCP
+client does not stop any separately managed core server.
 
 ## Features & Safety
 
 - **Read-Only Mode:** Ensure LLMs don't mutate data via `GETME_READ_ONLY=true`.
 - **Destructive Operation Guards:** The `clear` tool is disabled by default, ensuring agents can't accidentally drop the store.
-- **Payload & Connection Limits:** Defends against massive payloads/batches and re-uses HTTP connections for performance.
-- **Prefix Isolation:** Restrict the LLM to a specific namespace in the DB with `GETME_KEY_PREFIX`.
-- **Masked Logging:** Tool execution metadata is logged, but payloads are masked to prevent leaking secrets.
+- **Value and Batch Limits:** Validates per-value byte sizes and batch item counts, and reuses HTTP connections. It does not enforce a total serialized request-size limit.
+- **Key Namespacing:** Prepend `GETME_KEY_PREFIX` to keyed operations. This avoids collisions; it is not a database authorization boundary, and `clear` still affects the entire store.
+- **Tool Logging:** MCP tool logs include keys, value lengths, and batch counts rather than value payloads. This does not mask logs produced by the core server or text in returned errors.
 
 ## Configuration (Environment Variables)
 
 Control safety rules and performance via environment variables.
 
+- `GETME_BASE_URL` (default: `http://unix`): HTTP base URL; the transport still uses the Unix socket.
+- `GETME_MAX_KEY_LENGTH` (default: `1024`): Maximum key length in characters before adding the prefix.
 - `GETME_SOCKET_PATH` (default: `/tmp/getMeStore/sockDir/getMe.sock`): Path to the UNIX socket used by the core getMe daemon.
-- `GETME_READ_ONLY` (default: `false`): If `true`, only `get` and `get_json` tools are registered.
-- `GETME_ALLOW_CLEAR` (default: `false`): If `true`, enables the dangerous `clear` tool.
-- `GETME_KEY_PREFIX` (default: `""`): String prefix prepended to all keys. Sandboxes the LLM (e.g., `agent1:`).
-- `GETME_MAX_VALUE_SIZE_BYTES` (default: `5242880` / 5MB): Limit on single value payload sizes.
-- `GETME_MAX_BATCH_ITEMS` (default: `100`): Maximum keys processed in one `batch_put`.
+- `GETME_READ_ONLY` (default: `false`): If `true`, only `get`, `get_json`, and `batch_get` tools are registered.
+- `GETME_ALLOW_CLEAR` (default: `false`): If `true` and read-only mode is off, registers `clear`, which clears the entire store regardless of the key prefix.
+- `GETME_KEY_PREFIX` (default: `""`): String prefix prepended to keys (e.g., `agent1:`). Batch response keys have this prefix removed.
+- `GETME_MAX_VALUE_SIZE_BYTES` (default: `5242880` / 5 MiB): Maximum UTF-8 byte length per value. This is not a total request-body limit.
+- `GETME_MAX_BATCH_ITEMS` (default: `100`): Maximum items in `batch_put`, `batch_get`, or `batch_delete`.
 
 ## Best Practices
 
-1. **Sandbox with Prefixes**: Always use `GETME_KEY_PREFIX` when handing the database over to an LLM. For instance, using `GETME_KEY_PREFIX="claude:"` ensures the model can't overwrite core application data.
+1. **Avoid Key Collisions**: Use `GETME_KEY_PREFIX`, such as `claude:`, to namespace keyed operations. Other clients can access that namespace, and `clear` is not scoped by it.
 2. **Restrict Privileges**: If the agent only needs context (e.g., fetching RAG documents or reading app state), enforce `GETME_READ_ONLY=true`.
 3. **Never Allow Clear**: Keep `GETME_ALLOW_CLEAR=false` (the default) in production environments to prevent catastrophic drops caused by hallucinated commands.
 4. **Volume Mounts**: Make sure the environment running the MCP server has adequate read/write permissions to the `GETME_SOCKET_PATH`.
@@ -108,16 +114,20 @@ Once connected, the LLM has access to the following operations:
 - `put(key, value) -> str`
 - `put_json(key, json_value) -> str`
 - `delete(key) -> str`
-- `clear() -> str` _(Requires `GETME_ALLOW_CLEAR=true`)_
+- `clear() -> str` _(Requires `GETME_ALLOW_CLEAR=true` and read-only mode off; clears every namespace)_
 - `batch_put(pairs: object) -> object`
 - `batch_get(keys: list) -> object`
 - `batch_delete(keys: list) -> object`
+
+`put_json` accepts JSON objects and arrays. A string argument must itself contain
+valid JSON text (for example, `'{"name":"Ada"}'`); a plain string such as `hello`
+is rejected. `batch_put` maps keys to non-empty string values.
 
 ## Development & Installation
 
 ### Prereqs
 
-- `uv` installed
+- Python 3.12 or newer and `uv` installed
 - `getMe` core server running and listening on the Unix socket
 
 ### Install from Source
@@ -134,7 +144,7 @@ If Pylance shows warnings like `Package "httpx" is not installed in the selected
 - Open Command Palette → `Python: Select Interpreter`
 - Select: `getMe/mcp-server/.venv/bin/python`
 
-This repo also includes a workspace setting that points the interpreter at `mcp-server/.venv`.
+Select that interpreter explicitly; this checkout does not include a `.vscode/settings.json` interpreter setting.
 
 ### Run Locally
 

@@ -47,7 +47,7 @@ mean the server is connected or running.
 - **`batchGet [jsonFilePath] [-d, --data <json_string>] [-o, --out <path>]`**: Batch gets values for multiple keys specified in either a JSON file or via the `--data` flag. Optionally writes the response to a file.
   ```bash
   go run . batchGet keys.json
-  go run . batchGet -d '["key1", "key2"]'
+  go run . batchGet -d '{"keys":["key1", "key2"]}'
   ```
 
 - **`put <key> <value>`**: Sets a string value for a given key.
@@ -75,19 +75,19 @@ mean the server is connected or running.
   go run . batchDelete keys-to-delete.json
   ```
 
-- **`clearStoreConfirm`**: Clears all key-value pairs from the store.
+- **`clearStoreConfirm`**: Immediately clears all key-value pairs from the store; there is no confirmation prompt.
   ```bash
   go run . clearStoreConfirm
   ```
 
 #### Server Management & REPL
 
-- **`start-server`**: Starts the getMe server as a background daemon.
+- **`start-server`**: Starts an installed server binary as a background daemon. The default binary is `/opt/getme/getMe-server`; override it with `GETME_SERVER_BIN`. The data directory `/var/lib/getMeStore/dataDir` must already exist and belong to the current user. Socket and log directories are created if needed and must also belong to that user.
   ```bash
   go run . start-server
   ```
 
-- **`stop-server`**: Stops the background getMe server daemon.
+- **`stop-server`**: Sends SIGTERM to the server recorded in `/tmp/getMeStore/sockDir/server.pid` and removes that PID file. This manages servers launched by `start-server`, not Docker or foreground init-script processes.
   ```bash
   go run . stop-server
   ```
@@ -96,6 +96,10 @@ mean the server is connected or running.
   ```bash
   go run . getMe_repl
   ```
+
+`start-server` and `stop-server` are unavailable inside the REPL. Use them as
+standalone CLI commands. REPL commands `clear` and `cls` clear the terminal;
+`clearStoreConfirm` clears the database.
 
 ### `batch-input.json` Example
 
@@ -109,14 +113,13 @@ For `batchPut`, the JSON file should contain a single JSON object where keys are
 }
 ```
 
-For `batchGet` and `batchDelete`, the JSON file should contain an array of keys:
+For `batchGet` and `batchDelete`, the JSON file (or `--data` payload) must contain
+an object with a `keys` array:
 
 ```json
-[
-    "key1",
-    "key2",
-    "key3"
-]
+{
+    "keys": ["key1", "key2", "key3"]
+}
 ```
 
 ## Implementation Details

@@ -77,7 +77,7 @@ Follow these steps to run the landing page locally.
 
 ### Prerequisites
 
-- Node.js (v20 or higher)
+- Node.js 20.9.0 or higher (the minimum declared by the installed Next.js package)
 - npm, yarn, pnpm, or bun
 
 ### Installation
@@ -108,7 +108,7 @@ In the project directory, you can run:
 - `pnpm dev` - Runs the app in development mode on port 3001.
 - `pnpm build` - Builds the app for production to the `.next` folder.
 - `pnpm start` - Starts the production server on port 3001.
-- `pnpm lint` - Runs ESLint to catch and fix potential issues.
+- `pnpm lint` - Runs ESLint to report issues. Pass `--fix` to apply supported automatic fixes.
 - `pnpm test:seo` - Tests the built site through a temporary production server. Run `pnpm build` first.
 
 ## SEO and brand assets
@@ -134,8 +134,8 @@ mobile navigation when JavaScript is disabled.
 `public/icon.png` is the canonical rounded brand mark, shared by `Brand.tsx`, the
 hero, structured data, and the social card. Favicons, Apple touch icons, and web
 manifest icons are resized copies of that artwork. There is no competing
-`app/icon.png` route. When updating the mark, regenerate the size variants with
-`python3 scripts/generate-icons.py` (requires Pillow).
+`app/icon.png` route. When updating the mark, regenerate the favicon, Apple touch icon, and manifest
+size variants as well. This checkout does not include an icon-generation script.
 
 After deployment, submit `https://getme.aatirnadim.dev/sitemap.xml` through the
 site owner's Google Search Console and Bing Webmaster Tools accounts. Search

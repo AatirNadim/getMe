@@ -1,33 +1,28 @@
 # getMe Utilities
 
-This directory contains shared utility packages used across the `getMe` project.
-
-## `logger`
-
-A simple logging utility to provide formatted and leveled log output. It helps to:
-
-- Standardize log messages.
-- Provide different log levels (e.g., INFO, DEBUG, ERROR, SUCCESS).
-- Make it easy to enable or disable logging globally.
-
-### Usage
+This Go module contains [`logger.go`](./logger.go), a console logger used by the
+CLI and shared HTTP helpers. The package name is `utils`; its functions write
+ANSI-colored messages to stdout.
 
 ```go
-import "getMeMod/utils/logger"
+import "github.com/AatirNadim/getMe/utils"
 
-logger.Info("This is an informational message.")
-logger.Error("This is an error message:", err)
+utils.Info("Client initialized")
+utils.Error("Request failed: ", err)
 ```
 
-## `constants`
+Available functions are `Info`, `Warn`, `Error`, `Success`, and `Debug`. This
+logger has no level filter, file output, or global enable/disable switch.
 
-Defines global constants used in multiple parts of the application, particularly in the storage engine. This package helps to:
+The server's file-backed logfmt logger and Loki/Alloy/Grafana configuration live
+in [`server/utils/logger`](../server/utils/logger/README.md).
 
-- Centralize magic numbers and configuration values.
-- Make it easy to tune the system's performance by changing values in one place.
+Shared transport routes and types live in [`commons`](../commons/). Storage
+constants such as `DefaultMaxSegmentSize`, `ThresholdForCompaction`, and
+`MaxChunkSize` live in
+[`server/store/utils/constants/index.go`](../server/store/utils/constants/index.go).
+There is no `utils/constants` or `utils/logger` subpackage in this module.
 
-### Key Constants
-
-- **`DefaultMaxSegmentSize`**: The maximum size a segment file can reach before a new one is created.
-- **`ThresholdForCompaction`**: The number of inactive segments that triggers the compaction process.
-- **`MaxChunkSize`**: The maximum size of a batch write buffer before it is flushed to disk.
+The `assets` directory contains the original architecture diagram images used
+in the [server README](../server/README.md#architecture) and
+[logging README](../server/utils/logger/README.md#logging-flow).

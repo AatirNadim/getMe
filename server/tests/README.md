@@ -11,7 +11,15 @@ This directory contains the testing and benchmarking suite for the `getMe` key-v
 
 ## How to Run Tests and Benchmarks
 
-The tests are written using Go's built-in `testing` package. They should be run from the `server/tests` directory (or the root module) using the `go test` command.
+The tests use Go's built-in `testing` package. This directory is a separate Go
+module. Run commands here; `go test ./...` in
+`server/` does not include it. The repository root is a workspace, not a root
+module. The shell examples below start from the repository root.
+
+Tests create stores in temporary directories and call controllers in-process.
+They do not require a running daemon, Docker, or access to the production data
+directory. Use Go 1.23.1 or newer. Set `GOWORK=off` to verify this module without
+the local workspace.
 
 ### Running All Benchmarks
 
@@ -19,11 +27,13 @@ To run all benchmark tests in the project:
 
 ```bash
 cd server/tests
-go test -bench . ./...
+go test -run '^$' -bench . -benchmem ./...
 ```
 
 - `-bench .`: This flag tells the Go tool to run all benchmark functions (those starting with `Benchmark...`).
-- `./...`: This pattern instructs Go to run the tests in the current directory and all subdirectories.
+- `-run '^$'`: Skips ordinary unit tests while running benchmarks.
+- `-benchmem`: Reports bytes and allocations per operation.
+- `./...`: Includes packages in this module and its subdirectories.
 
 ### Running Specific Benchmarks
 
@@ -31,14 +41,14 @@ You can run a specific benchmark by providing a regular expression to the `-benc
 
 ```bash
 cd server/tests
-go test -bench=BenchmarkPut ./...
+go test -run '^$' -bench '^BenchmarkPut$' -benchmem ./...
 ```
 
 To run only the correctness benchmarks:
 
 ```bash
 cd server/tests
-go test -bench=Correctness ./...
+go test -run '^$' -bench=Correctness -benchmem ./correctnessCheck
 ```
 
 ### Running Unit Tests
@@ -73,4 +83,11 @@ Contains tests and benchmarks focused on data integrity and API validation.
   - `BenchmarkBatchGet_Correctness`
 - **Controller Tests**: Files like `get_test.go`, `put_test.go`, `batchGet_test.go`, and `batchPut_test.go` contain unit tests for verifying API edge cases and limits (e.g., `TestBatchGetController_MaxBodySize`).
 
-The benchmarks are designed to be run in parallel (`b.RunParallel`) to accurately simulate a multi-threaded server environment and uncover race conditions.
+The workloads use `b.RunParallel` to exercise concurrent requests. To check for
+data races, use Go's race detector explicitly, for example `go test -race ./...`
+for unit tests or `go test -race -run '^$' -bench=Correctness ./correctnessCheck`
+for correctness benchmarks. Race-detector timings are not comparable to normal
+performance runs.
+
+These benchmarks cover the in-process store, not end-to-end Unix socket or HTTP
+proxy latency.

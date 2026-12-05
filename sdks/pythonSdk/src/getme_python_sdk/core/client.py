@@ -26,6 +26,7 @@ class GetMeClient:
 
         :param key: The key for the entry.
         :param value: The value to store.
+        :return: The core server's plain-text success message.
         :raises Exception: If the server returns a non-200 status code.
         """
 
@@ -40,7 +41,7 @@ class GetMeClient:
         if response.status_code != 200:
             raise Exception(f"Failed to put key-value pair: {response.text}")
 
-        return response.json()
+        return response.text
 
     def put_json(self, key, value):
         """Serializes value as JSON and stores it under the given key."""
@@ -103,9 +104,10 @@ class GetMeClient:
         Puts multiple key-value pairs into the store.
 
         :param batch: A dict of key-value pairs to store.
+        :return: A result containing a successful count and a failed map.
         :raises Exception: If the server returns a non-200 status code.
         """
-        url = f"{Constants.BaseUrl}{self.sock_path}/batchPut"
+        url = f"{Constants.BaseUrl}{self.sock_path}/batch-put"
         headers = {"Content-Type": "application/json"}
 
         response = self.unix_session.post(url, data=json.dumps(batch), headers=headers)
@@ -119,10 +121,10 @@ class GetMeClient:
         Gets multiple values for given keys from the store.
 
         :param keys: A list of keys to retrieve.
-        :return: A dictionary mapping the requested keys to their retrieved values.
+        :return: A result containing found values, notFound keys, and errors.
         :raises Exception: If the server returns a non-200 status code.
         """
-        url = f"{Constants.BaseUrl}{self.sock_path}/batchGet"
+        url = f"{Constants.BaseUrl}{self.sock_path}/batch-get"
         payload = {"keys": keys}
         headers = {"Content-Type": "application/json"}
 
@@ -139,9 +141,10 @@ class GetMeClient:
         Deletes multiple keys from the store.
 
         :param keys: A list of keys to delete.
+        :return: A result containing a successful count and a failed map.
         :raises Exception: If the server returns a non-200 status code.
         """
-        url = f"{Constants.BaseUrl}{self.sock_path}/batchDelete"
+        url = f"{Constants.BaseUrl}{self.sock_path}/batch-delete"
         payload = {"keys": keys}
         headers = {"Content-Type": "application/json"}
 

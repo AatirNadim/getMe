@@ -1,6 +1,6 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/AatirNadim/getMe/main/getme-landing/public/extended-logo-rounded.png" alt="getMe Logo" style="width: 400px; max-width: 100%; margin-bottom: 20px;"/>
-  
+
   <div style="margin-top: 10px;"><strong>Container Images for a High-Performance Key-Value Store</strong></div>
 </div>
 
@@ -24,7 +24,7 @@
 
 ## 📖 Overview
 
-`getme` is a persistent, embeddable, log-structured key-value store optimized for high write throughput and low-latency reads. 
+`getme` is a persistent, local-first, log-structured key-value store optimized for high write throughput and low-latency reads.
 
 This document covers the different containerized environments available for `getme`, allowing you to run the database seamlessly across various setups.
 
@@ -46,46 +46,46 @@ Built from the `ContainerFile`, this is the standard image. It runs the storage 
 
 ### Quick Start
 
-Run the container in the background, exposing the HTTP proxy port and mounting a volume for data persistence:
+From the repository root, build the image, then expose the HTTP proxy and persist the data directory:
 
 ```bash
+docker build --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" -t getme -f ContainerFile .
 docker run -d \
   --name getme-store \
   -p 8080:8080 \
-  -v getme_data:/var/lib/getMeStore \
+  -v getme_data:/var/lib/getMeStore/dataDir \
   -v getme_tmp:/tmp/getMeStore \
-  your-dockerhub-username/getme:latest
+  getme
 ```
 
 ### Using the Built-in CLI
 
-The image comes with the `getme` CLI pre-installed. The image is configured to automatically load an alias (`getme-cli`), allowing you to interact with the database directly from your host using `docker exec`:
+The image includes `/usr/local/bin/getMe-cli`. Call it directly with `docker exec`:
 
 ```bash
 # Set a value
-docker exec -it getme-store sh -ic "getme-cli set mykey 'hello world'"
+docker exec getme-store /usr/local/bin/getMe-cli put mykey 'hello world'
 
 # Get a value
-docker exec -it getme-store sh -ic "getme-cli get mykey"
+docker exec getme-store /usr/local/bin/getMe-cli get mykey
 ```
 
-_(Note: the `-ic` flags are required to invoke an interactive shell that loads the alias configuration inside the container)._
+An interactive shell also loads the `getme-cli` alias, but direct binary calls do
+not require a TTY or shell configuration.
 
 ### Docker Compose Example
 
-For an easier deployment, use a `docker-compose.yml`:
+After building the local `getme` image above, use a `docker-compose.yml`:
 
 ```yaml
-version: "3.8"
-
 services:
   getme:
-    image: your-dockerhub-username/getme:latest
+    image: getme
     container_name: getme-store
     ports:
       - "8080:8080"
     volumes:
-      - getme_data:/var/lib/getMeStore
+      - getme_data:/var/lib/getMeStore/dataDir
       - getme_tmp:/tmp/getMeStore
     restart: unless-stopped
 
@@ -113,13 +113,14 @@ This communicates over standard I/O (JSON-RPC) avoiding TTY allocation (`-T`). N
 
 ## ⚡ Core Server Only Container
 
-If you only need the raw storage engine and are interacting directly via UDS (without HTTP), you can build `ContainerFile.server`.
+If you only need the storage engine over HTTP on a Unix socket, build `ContainerFile.server`. This image has no TCP proxy or bundled CLI.
 
 ```bash
-docker build -t getme.server -f ContainerFile.server .
+mkdir -p /tmp/getMeStore/sockDir
+docker build --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" -t getme.server -f ContainerFile.server .
 docker run -d \
   --name getme-engine \
-  -v getme_data:/var/lib/getMeStore \
+  -v getme_data:/var/lib/getMeStore/dataDir \
   -v /tmp/getMeStore/sockDir:/tmp/getMeStore/sockDir \
   getme.server
 ```
@@ -129,19 +130,19 @@ docker run -d \
 
 ## 💾 Volumes and Persistence
 
-To ensure your data survives container restarts, you must mount volumes to the following directories inside the container:
+The directories have different roles; only the data volume is required for database persistence when replacing a container:
 
 - `/var/lib/getMeStore/dataDir`: The primary directory where the log-structured segments (database files) are stored.
-- `/tmp/getMeStore/sockDir`: Used for internal Unix Domain Socket communication.
-- `/tmp/getMeStore/dumpDir`: Used by the internal application logger.
+- `/tmp/getMeStore/sockDir`: Contains the runtime Unix socket. Bind-mount it to the host when host SDKs or the MCP server need access. A named `getme_tmp` volume alone does not expose it at a host filesystem path.
+- `/tmp/getMeStore/dumpDir`: Application logs. Persist or share it only if you need log retention or collection.
 
 <!-- --- -->
 
 ## 🛡️ Security & Customization
 
-Security is built-in by design. The containers **do not run as root**.
+The final stages of `ContainerFile` and `ContainerFile.server` run as the non-root `appuser`. The separate MCP Dockerfile has no `USER` directive and uses its base image's default user.
 
-During the multi-stage build processes, an unprivileged user named `appuser` (along with `appgroup`) is created. All binaries are executed under this user profile, and the ownership of all critical data directories is automatically assigned to `appuser:appgroup`.
+During the multi-stage build processes, an unprivileged user named `appuser` (along with `appgroup`) is created. The core and all-in-one images assign their built-in data directories to `appuser:appgroup` (default UID/GID 1000). Host bind mounts and existing volumes retain their existing ownership. The shared socket directory must be writable by the server user.
 
 You can override the default UID and GID during the build phase using `build-args` if your environment requires specific user ID mappings to avoid local permission issues:
 

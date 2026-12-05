@@ -1,77 +1,90 @@
 # getMe Logging Infrastructure
 
-This article outlines the architecture and components of the logging infrastructure for the `getMe` key-value store. The stack is designed for local development and provides log collection, aggregation, storage, and visualization using Grafana Alloy, Grafana Loki, and Grafana.
+The server's [`logger.go`](./logger.go) writes logfmt records to
+`/tmp/getMeStore/dumpDir/index.log` by default. The local development stack uses
+Grafana Alloy to tail those files, Loki to store them, and Grafana to query them.
 
-The entire stack is orchestrated using Docker Compose, as defined in [docker-compose.logging.yml](./docker-compose.logging.yml).
+This logger is separate from the shared console logger in [`utils`](../../../utils/README.md).
+Call `logger.Disable()` to suppress its output, or start the server with
+`-logging_disabled`. The server's `-log_to_stdout` flag writes logs to stdout
+instead of the file; the configured Alloy file source does not collect stdout.
 
-## Architecture Flow
+## Logging flow
 
-The logging pipeline is a sequence of steps that takes a log message from its origin in the application to its final visualization in a Grafana dashboard.
+![getMe logging stack](../../../utils/assets/logging_stack.png)
 
-1. **Log Generation**: The `getMe` application uses a custom logger (`/server/utils/logger/logger.go`) to write log entries to files on the host machine. Logs are written in `logfmt` format to `/tmp/getMeStore/dumpDir/`. This logger can be disabled programmatically, which is useful for scenarios like benchmarking where logging overhead is undesirable.
+For a locally running server, `dumpDir` is a host directory. In the full
+[`server/docker-compose.yml`](../../docker-compose.yml) stack, the server and
+Alloy share the named `log-dump` volume instead. Both configurations mount the
+log source at `/var/log/getme` inside Alloy.
 
-2. **Log Collection (Grafana Alloy)**: The `grafana-alloy` container runs Grafana's agent. It mounts the host's log directory (`/tmp/getMeStore/dumpDir`) as a read-only volume. Its configuration (`alloy/config.alloy`) instructs it to:
-    * Discover and tail all `.log` files in the mounted directory.
-    * Parse each log line using a `logfmt` processor.
-    * Extract key-value pairs like `level`, `msg`, and `timeStamp`.
-    * Create a `level` label from the corresponding log field to enable efficient filtering in Loki.
-    * Set the log's timestamp from the `timeStamp` field.
-    * Forward the processed log entry to the Loki service.
+## Components and configuration
 
-3. **Log Aggregation & Storage (Grafana Loki)**: The `grafana-loki` container receives log streams from Alloy. Loki is a horizontally scalable, multi-tenant log aggregation system inspired by Prometheus.
-    * It indexes the metadata (labels like `level`, `job`, `environment`) but not the full log content. This makes it highly efficient for storage and querying.
-    * Log data is persisted to the host machine via a named Docker volume (`loki-storage`), ensuring that logs survive container restarts.
-    * The default retention period is set to 24 hours as per `loki/config.yml`.
+### Grafana Alloy
 
-4. **Log Visualization (Grafana)**: The `grafana` container provides a web UI for querying and visualizing the logs stored in Loki.
-    * It is pre-configured via provisioning (`grafana/provisioning/datasources/loki.yml`) to automatically connect to Loki as a data source.
-    * Users can access Grafana at `http://localhost:3000` (default credentials: `admin`/`admin`).
-    * In the "Explore" view, you can use LogQL (Loki's query language) to search and filter logs. For example, `{job="getMe-app", level="ERROR"}` will show all error-level logs from the application.
-    * Grafana's configuration and dashboards are also persisted in a named volume (`grafana-storage`).
+- Image: `grafana/alloy:v1.11.2`.
+- Configuration: [`alloy/config.alloy`](./alloy/config.alloy), mounted at
+  `/etc/alloy/config.alloy`.
+- Discovers `/var/log/getme/*.log`, tails the files, and parses `level`, `msg`,
+  and `timeStamp` from logfmt records.
+- Promotes `level` to a Loki label and uses `timeStamp` as an RFC3339 timestamp.
+- Sends records to `http://grafana-loki:3100/loki/api/v1/push` with external
+  labels `job="getMe-app"` and `environment="development"`.
+- Exposes its HTTP interface on host port `12345`.
 
-## Components & Configuration
+### Grafana Loki
 
-### 1. `grafana-alloy`
+- Image: `grafana/loki:3.4.2`; the supplied Compose files run one instance.
+- Configuration: [`loki/config.yml`](./loki/config.yml), mounted at
+  `/etc/loki/config.yml`.
+- Uses a TSDB index and filesystem chunk storage under `/loki`, persisted in the
+  `loki-storage` volume. HTTP port `3100` is published on the host.
+- `limits_config.retention_period` is set to `24h`. The supplied file does not
+  configure a retention-enabled compactor, so it does not establish automatic
+  deletion of data after 24 hours. See [Loki retention configuration](https://grafana.com/docs/loki/latest/operations/storage/retention/).
 
-- **Image**: `grafana/alloy:v1.11.2`
-- **Role**: Log collector and forwarder.
-- **Configuration**: `/alloy/config.alloy`
-  - `local.file_match`: Defines the target log files to monitor.
-  - `loki.process`: Sets up the parsing and labeling pipeline.
-  - `loki.write`: Configures the destination endpoint (Loki).
-- **Key Detail**: It bridges the gap between the application's log files and the central Loki instance.
+### Grafana
 
-### 2. `grafana-loki`
+- Image: `grafana/grafana:11.0.0`; UI at `http://localhost:3000`.
+- The [provisioned Loki data source](./grafana/provisioning/datasources/loki.yml)
+  connects to the Loki service. No dashboards or alerts are provisioned here.
+- Settings and user-created dashboards persist in `grafana-storage`.
+- The standalone logging Compose file sets `admin`/`admin` credentials and enables
+  anonymous Viewer access. The full server Compose file does not set those
+  environment variables.
 
+In Grafana's **Explore** view, select Loki and query:
 
-- **Image**: `grafana/loki:3.4.2`
-- **Role**: Central log storage and query engine.
-- **Configuration**: `/loki/config.yml`
-  - `storage`: Configured to use the filesystem, with data stored in the `loki-storage` volume.
-  - `schema_config`: Uses the `tsdb` index store, which is recommended for performance.
-    -   `limits_config`: Defines a `retention_period` of `24h`.
--   **Persistence**: Data is stored in the `loki-storage` Docker volume.
-
-### 3. `grafana`
-
-- **Image**: `grafana/grafana:11.0.0`
-- **Role**: UI for querying and visualizing logs.
-- **Configuration**:
-  - The Loki data source is provisioned via `/grafana/provisioning/datasources/loki.yml`.
-  - Environment variables are used to set the admin password and enable anonymous viewer access.
-- **Persistence**: Dashboards and settings are stored in the `grafana-storage` Docker volume.
-
-## How to Run
-
-To keep everything in sync, go the root of the server directory and start the ***entire application with the logging stack included***:
-
-```bash
-cd ../.. # go to the server
-./init-server-local.sh
-
+```logql
+{job="getMe-app", level="ERROR"}
 ```
 
-## Logging Flow Diagram
+## How to run
 
+From the repository root, start the local server and logging stack together:
 
-![image](../../../utils/assets/logging_stack.png)
+```bash
+cd server
+./init-server-local.sh
+```
+
+Run the script as your regular user; it invokes the data-directory helper with
+`sudo` internally. It runs the Go server in the foreground and the logging
+containers in the background. Its automatic teardown is currently disabled, so
+stop the logging containers separately when finished:
+
+```bash
+# From server/
+docker compose -f utils/logger/docker-compose.logging.yml down
+```
+
+To run only the logging stack for an already running local server, from the
+repository root:
+
+```bash
+mkdir -p /tmp/getMeStore/dumpDir
+docker compose -f server/utils/logger/docker-compose.logging.yml up -d
+```
+
+Use either the standalone logging stack or the full server Compose stack. They
+use the same container names and host ports and cannot run together unchanged.
