@@ -118,7 +118,7 @@ export default function Community() {
       </div>
 
       <h2
-        className="opacity-0 text-[1.8rem] min-[480px]:text-[clamp(2rem,3.5vw,2.8rem)] font-extrabold tracking-[-0.03em] text-blue-950 dark:text-white mb-4 font-display leading-[1.1]"
+        className="opacity-0 text-[1.8rem] min-[480px]:text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white mb-4 font-display leading-[1.1]"
       >
         Powered by
         <br />
@@ -126,7 +126,7 @@ export default function Community() {
       </h2>
 
       <p
-        className="opacity-0 text-(--text-secondary) mt-4 leading-[1.7] text-[1.05rem] flex flex-col items-center gap-2 "
+        className="section-subtitle opacity-0 text-(--text-secondary) mt-4 leading-[1.7] text-[1.05rem] flex flex-col items-center gap-2 "
       >
         <span>getMe is licensed under AGPLv3. </span>
         <span className="text-center flex flex-col items-center ">

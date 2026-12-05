@@ -88,17 +88,17 @@ export default function McpServer() {
     <div className="mb-4">
       <div className="flex items-center gap-2 mb-3">
         <div className="w-5 h-px bg-blue-600 dark:bg-blue-400" />
-        <span className="font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400">
+        <span className="font-mono text-xs uppercase tracking-wide text-blue-600 dark:text-blue-400">
           AI & Agents
         </span>
       </div>
-      <h2 className="font-display text-[clamp(2rem,3.5vw,2.8rem)] font-extrabold text-blue-950 dark:text-white flex flex-col gap-0.5 tracking-[-0.03em] leading-[1.1]">
+      <h2 className="font-display text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white flex flex-col gap-0.5 leading-[1.1]">
         <span>Context at the</span>
         <span className="lenis-title-accent text-blue-600 dark:text-blue-300">
           Speed of Thought.
         </span>
       </h2>
-      <p className="text-xl text-blue-800/80 dark:text-blue-200/80 mt-6 font-semibold">
+      <p className="section-subtitle text-xl text-blue-800/80 dark:text-blue-200/80 mt-6 font-semibold">
         Seamless Model Context Protocol (MCP) Integration.
       </p>
     </div>
@@ -112,7 +112,7 @@ export default function McpServer() {
           className="mcp-visual opacity-0 bg-white/90 dark:bg-blue-850/90 border border-blue-200/50 dark:border-blue-400/15 rounded-xl p-8 relative shadow-glow-md backdrop-blur-md"
         >
           <div className="text-center mb-6">
-            <div className="font-mono text-[0.72rem] text-blue-800/70 dark:text-blue-200/70 uppercase tracking-wider">
+            <div className="font-mono text-[0.72rem] text-blue-800/70 dark:text-blue-200/70 uppercase tracking-wide">
               MCP Architecture
             </div>
           </div>

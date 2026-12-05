@@ -78,7 +78,19 @@
   }
   body {
     @apply bg-white text-blue-950 dark:bg-blue-950 dark:text-blue-50 antialiased transition-colors duration-300;
+    letter-spacing: normal;
+    font-kerning: normal;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+  }
+  /* Compact headings with a lighter touch on supporting subtitles. */
+  h1 {
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    letter-spacing: -0.025em;
+  }
+  h3 {
+    letter-spacing: -0.015em;
   }
   * {
     @apply border-border outline-ring/50;
@@ -114,6 +126,10 @@ html.lenis body {
 }
 
 @layer components {
+  .section-subtitle {
+    letter-spacing: -0.01em;
+  }
+
   .noise::before {
     content: "";
     position: fixed;
