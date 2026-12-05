@@ -3,12 +3,18 @@ package main
 import (
 	"flag"
 	"fmt"
+	"os"
 
 	"github.com/AatirNadim/getMe/server/src"
 	"github.com/AatirNadim/getMe/server/store/utils/constants"
 )
 
 func main() {
+	if err := printStartupBanner(os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, "Error writing startup banner:", err)
+		os.Exit(1)
+	}
+
 	// check whether the logging is disabled via command line flag
 
 	// use the build-in flag `-h` or `--help` to display usage information about the logging flags

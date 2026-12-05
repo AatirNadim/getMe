@@ -2,6 +2,14 @@
 
 This directory contains the core of the getMe key-value store: a high-performance, persistent storage engine written in Go. It is designed based on the principles of the Bitcask paper, prioritizing high write throughput and fast read access.
 
+When started in a terminal, the executable prints a large `getme-core` wordmark
+before its startup logs, in matching double-stroke lettering. The entire name
+shares the landing site's blue/cyan gradient, including the hyphen and suffix.
+The full banner uses the same upright font as `getme-cli` and fits within 80 columns.
+Set `NO_COLOR=1` or `TERM=dumb` for a plain-text banner. Redirecting or piping
+stdout omits the banner so it does not appear in collected daemon logs.
+Preview it without starting the server with `go run . -h` from this directory.
+
 ## Architecture
 
 The server's storage engine is built on a log-structured hash table model. This means that all data is written sequentially to an append-only log file, and an in-memory hash table (`HashTable`) is used as an index to quickly locate data on disk.
