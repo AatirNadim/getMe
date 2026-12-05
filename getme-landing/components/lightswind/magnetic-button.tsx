@@ -15,6 +15,9 @@ interface MagneticButtonProps {
   variant?: "primary" | "outline" | "ghost" | "dark";
   /** Size */
   size?: "sm" | "md" | "lg";
+  /** A destination renders a crawlable native link. */
+  href?: string;
+  target?: React.HTMLAttributeAnchorTarget;
   /** onClick handler */
   onClick?: () => void;
   /** Additional classes */
@@ -28,10 +31,12 @@ export function MagneticButton({
   variant = "primary",
   size = "md",
   onClick,
+  href,
+  target,
   className,
 }: MagneticButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const glowRef = useRef<HTMLSpanElement>(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -41,7 +46,7 @@ export function MagneticButton({
 
     const xTo = gsap.quickTo(buttonRef.current, "x", { duration: 0.6, ease: "elastic.out(1, 0.3)" });
     const yTo = gsap.quickTo(buttonRef.current, "y", { duration: 0.6, ease: "elastic.out(1, 0.3)" });
-    
+
     const textXTo = gsap.quickTo(textRef.current, "x", { duration: 0.6, ease: "elastic.out(1, 0.3)" });
     const textYTo = gsap.quickTo(textRef.current, "y", { duration: 0.6, ease: "elastic.out(1, 0.3)" });
 
@@ -61,7 +66,7 @@ export function MagneticButton({
         yTo(distY * strength);
         textXTo(distX * strength * 0.4);
         textYTo(distY * strength * 0.4);
-        
+
         if (!isHovered) {
           setIsHovered(true);
           gsap.to(buttonRef.current, { scale: 1.04, duration: 0.3, ease: "power2.out" });
@@ -72,7 +77,7 @@ export function MagneticButton({
         yTo(0);
         textXTo(0);
         textYTo(0);
-        
+
         if (isHovered) {
           setIsHovered(false);
           gsap.to(buttonRef.current, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.3)" });
@@ -122,14 +127,21 @@ export function MagneticButton({
     lg: "h-14 px-12 text-lg rounded-full",
   };
 
+  const Tag = href ? "a" : "button";
+
   return (
     <div
       ref={containerRef}
       style={{ display: "inline-flex", padding: radius * 0.25 }}
     >
-      <button
-        ref={buttonRef}
-        type="button"
+      <Tag
+        ref={(element: HTMLButtonElement | HTMLAnchorElement | null) => {
+          buttonRef.current = element;
+        }}
+        type={href ? undefined : "button"}
+        href={href}
+        target={target}
+        rel={target === "_blank" ? "noopener noreferrer" : undefined}
         onClick={onClick}
         className={cn(
           "relative inline-flex items-center justify-center font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring overflow-hidden",
@@ -151,7 +163,7 @@ export function MagneticButton({
         >
           {children}
         </span>
-      </button>
+      </Tag>
     </div>
   );
 }

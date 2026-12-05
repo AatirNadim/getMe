@@ -3,23 +3,9 @@
 import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return (
-      <button className="relative p-2 text-blue-950 dark:text-blue-200/80 hover:bg-blue-400/10 rounded-lg transition-colors w-9 h-9">
-        <span className="sr-only">Toggle theme</span>
-      </button>
-    );
-  }
 
   return (
     <button

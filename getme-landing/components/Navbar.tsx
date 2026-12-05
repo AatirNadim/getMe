@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import Link from "next/link";
-import Image from "next/image";
+import Brand from "./Brand";
 import { ThemeToggle } from "./theme-toggle";
 
 export default function Navbar() {
@@ -68,7 +68,7 @@ export default function Navbar() {
       name: "SDKs",
       href: "https://github.com/AatirNadim/getMe/tree/main/sdks",
     },
-    { name: "Benchmarks", href: "#mcp-server" },
+    { name: "Benchmarks", href: "#performance" },
     { name: "GitHub", href: "https://github.com/AatirNadim/getMe/" },
     { name: "Blog", href: "https://techtom.hashnode.dev/series/getme" },
   ];
@@ -77,26 +77,14 @@ export default function Navbar() {
     <>
       <nav
         ref={navRef}
-        className={`fixed top-0 inset-x-0 z-50 h-16 transition-colors duration-300 border-blue-400/15 dark:border-blue-400/15 border-blue-200/30 ${
+        className={`site-navigation fixed top-0 inset-x-0 z-50 h-16 transition-colors duration-300 border-blue-400/15 dark:border-blue-400/15 border-blue-200/30 ${
           scrolled
             ? "bg-white/90 dark:bg-blue-950/90 backdrop-blur-xl border-b"
             : "bg-transparent"
         }`}
       >
         <div className="max-w-300 mx-auto h-full px-[5vw] flex items-center justify-between">
-          <section className="flex items-center gap-2.5 font-display font-extrabold text-2xl tracking-tight text-blue-950 dark:text-white">
-            <Link href="/">
-              <Image
-                src="/icon.png"
-                alt="getMe"
-                width={32}
-                height={32}
-                priority
-                className="rounded-md"
-              />
-            </Link>
-            getMe
-          </section>
+          <Brand className="text-2xl" priority />
 
           <div className="hidden md:flex items-center gap-1">
             {navItems.map((item) => (
@@ -124,7 +112,13 @@ export default function Navbar() {
 
           <div className="md:hidden flex items-center gap-2">
             <ThemeToggle />
-            <button onClick={() => setOpen(!open)} className="p-2">
+            <button
+              onClick={() => setOpen(!open)}
+              className="mobile-menu-toggle p-2"
+              aria-label={open ? "Close navigation" : "Open navigation"}
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+            >
               <div className="w-5 h-4 flex flex-col justify-between">
                 <span
                   className={`block h-0.5 bg-blue-900 dark:bg-blue-200 transition-all ${open ? "rotate-45 translate-y-1.75" : ""}`}
@@ -141,8 +135,9 @@ export default function Navbar() {
         </div>
 
         <div
+          id="mobile-navigation"
           ref={menuRef}
-          className="md:hidden overflow-hidden bg-white/95 dark:bg-blue-900/95 backdrop-blur-xl border-b border-blue-200/30 dark:border-blue-400/15 h-0 opacity-0"
+          className="mobile-menu md:hidden overflow-hidden bg-white/95 dark:bg-blue-900/95 backdrop-blur-xl border-b border-blue-200/30 dark:border-blue-400/15 h-0 opacity-0"
         >
           <div className="px-[5vw] py-4 flex flex-col gap-2">
             {navItems.map((item) => (

@@ -103,7 +103,7 @@ export default function UseCases() {
         {useCases.map((uc, i) => (
           <div
             key={i}
-            className="usecase-card opacity-0 bg-white/60 dark:bg-blue-850/60 border border-blue-200/50 dark:border-blue-400/15 rounded-2xl p-6 lg:p-8 backdrop-blur-md shadow-sm hover:shadow-glow-sm hover:-translate-y-1 transition-all duration-300 group"
+            className="usecase-card bg-white/60 dark:bg-blue-850/60 border border-blue-200/50 dark:border-blue-400/15 rounded-2xl p-6 lg:p-8 backdrop-blur-md shadow-sm hover:shadow-glow-sm hover:-translate-y-1 transition-all duration-300 group"
           >
             <div className="flex items-start justify-between mb-5">
               <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-800/80 border border-blue-200 dark:border-blue-700 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
