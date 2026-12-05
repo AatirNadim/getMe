@@ -15,6 +15,21 @@ The CLI provides a simple and scriptable way to perform basic key-value operatio
 
 The CLI is built and run from this directory. It supports several commands to interact with the server.
 
+When launched in a terminal, the CLI displays a large lowercase `getme-cli`
+wordmark in matching double-stroke lettering. The entire name shares the landing
+site's blue/cyan gradient, including the hyphen and suffix. The banner appears once per
+launch, including help and interactive REPL sessions. Set `NO_COLOR=1` or
+`TERM=dumb` for a plain-text banner. Redirecting or piping stdout omits the banner.
+
+```bash
+go run . getMe_repl
+NO_COLOR=1 go run . getMe_repl
+```
+
+Startup prepares the HTTP client for the Unix domain socket. The client connects
+to the server when a command sends a request; displaying the banner does not
+mean the server is connected or running.
+
 ### Commands
 
 #### Key-Value Operations
