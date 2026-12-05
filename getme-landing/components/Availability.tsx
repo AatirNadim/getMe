@@ -128,17 +128,17 @@ export default function Availability() {
     <div className="mb-4">
       <div className="flex items-center gap-2 mb-3">
         <div className="w-5 h-px bg-blue-600 dark:bg-blue-400" />
-        <span className="font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400">
+        <span className="font-mono text-xs uppercase tracking-wide text-blue-600 dark:text-blue-400">
           Ecosystem
         </span>
       </div>
       <h2
-        className="font-display text-[clamp(2rem,3.5vw,2.8rem)] font-extrabold text-blue-950 dark:text-white flex flex-col gap-0.5 tracking-[-0.03em] leading-[1.1]"
+        className="font-display text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white flex flex-col gap-0.5 leading-[1.1]"
       >
         <span>Anywhere you need it.</span>
         <span className="lenis-title-accent text-blue-600 dark:text-blue-300">Any way you build it.</span>
       </h2>
-      <p className="text-xl text-blue-800/80 dark:text-blue-200/80 mt-6 font-semibold">
+      <p className="section-subtitle text-xl text-blue-800/80 dark:text-blue-200/80 mt-6 font-semibold">
         Built for the community, with ❤️.
       </p>
     </div>
@@ -158,7 +158,7 @@ export default function Availability() {
                   <div className="w-11 h-11 rounded-xl bg-blue-200/50 dark:bg-blue-500/20 border border-blue-400/30 dark:border-blue-400/20 flex items-center justify-center mb-4 text-xl group-hover:scale-110 transition-transform">
                     {item.icon}
                   </div>
-                  <h3 className="font-display font-bold text-blue-950 dark:text-white mb-2">
+                  <h3 className="font-display font-semibold text-blue-950 dark:text-white mb-2">
                     {item.title}
                   </h3>
                   <p className="text-sm text-blue-800/70 dark:text-blue-200/70 leading-relaxed">

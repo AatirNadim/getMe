@@ -88,11 +88,11 @@ export default function Architecture() {
 
   const titleContent = (
     <>
-      <div className="font-mono text-xs text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-3 flex items-center gap-2 before:content-[''] before:inline-block before:w-5 before:h-px before:bg-blue-600 dark:before:bg-blue-400">
+      <div className="font-mono text-xs text-blue-600 dark:text-blue-400 uppercase tracking-wide mb-3 flex items-center gap-2 before:content-[''] before:inline-block before:w-5 before:h-px before:bg-blue-600 dark:before:bg-blue-400">
         Internals
       </div>
 
-      <h2 className="text-[1.8rem] min-[480px]:text-[clamp(2rem,3.5vw,2.8rem)] font-extrabold tracking-[-0.03em] text-blue-950 dark:text-white mb-4 leading-[1.1]">
+      <h2 className="text-[1.8rem] min-[480px]:text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white mb-4 leading-[1.1]">
         Engineered for
         <br />
         <span className="lenis-title-accent text-blue-600 dark:text-(--blue-300)">

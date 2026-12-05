@@ -199,7 +199,7 @@ export default function Hero() {
             </section>
           </section>
 
-          <h1 className="hero-entrance font-display font-extrabold text-[clamp(2.4rem,8vw,4.2rem)] leading-[1.05] md:leading-[0.95] tracking-[-0.03em] text-blue-950 dark:text-white mb-5 opacity-0 break-words">
+          <h1 className="hero-entrance font-display font-semibold text-[clamp(2.4rem,8vw,4.2rem)] leading-[1.05] md:leading-[0.95] text-blue-950 dark:text-white mb-5 opacity-0 break-words">
             High-Performance
             <br />
             <span className="lenis-title-accent text-blue-600 dark:text-blue-300">
@@ -207,7 +207,7 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="hero-entrance text-[1.05rem] text-blue-800/80 dark:text-blue-200/80 leading-relaxed max-w-130 mb-7 opacity-0">
+          <p className="section-subtitle hero-entrance text-[1.05rem] text-blue-800/80 dark:text-blue-200/80 leading-relaxed max-w-130 mb-7 opacity-0">
             The pure Go key-value store built for <strong>speed</strong>.{" "}
             <strong>sub-microsecond</strong> latency,{" "}
             <strong>thread-safe</strong> embeddability, atomic compaction, and
@@ -332,7 +332,7 @@ export default function Hero() {
                     stat.text
                   )}
                 </div>
-                <div className="text-[0.78rem] text-blue-600/70 dark:text-blue-300/70 uppercase tracking-wider">
+                <div className="text-[0.78rem] text-blue-600/70 dark:text-blue-300/70 uppercase tracking-wide">
                   {stat.label}
                 </div>
               </div>

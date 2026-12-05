@@ -205,16 +205,16 @@ export default function Examples() {
     <div className="mb-4">
       <div className="flex items-center gap-2 mb-3">
         <div className="w-5 h-px bg-blue-600 dark:bg-blue-400" />
-        <span className="font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400">
+        <span className="font-mono text-xs uppercase tracking-wide text-blue-600 dark:text-blue-400">
           Developer Experience
         </span>
       </div>
       <h2
-        className="font-display text-[clamp(2rem,3.5vw,2.8rem)] font-extrabold tracking-tight text-blue-950 dark:text-white mb-4"
+        className="font-display text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white mb-4"
       >
         <span className="lenis-title-accent text-blue-600 dark:text-blue-300">Anything</span> you need.
       </h2>
-      <p className="text-lg text-blue-800/80 dark:text-blue-200/80 max-w-145">
+      <p className="section-subtitle text-lg text-blue-800/80 dark:text-blue-200/80 max-w-145">
         {
           "From single-key operations to batch ingests across multiple language SDKs — getMe's API is "
         }

@@ -77,16 +77,16 @@ export default function UseCases() {
     <div className="mb-4">
       <div className="flex items-center gap-2 mb-3">
         <div className="w-5 h-px bg-blue-600 dark:bg-blue-400" />
-        <span className="font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400">
+        <span className="font-mono text-xs uppercase tracking-wide text-blue-600 dark:text-blue-400">
           Use Cases
         </span>
       </div>
       <h2
-        className="font-display text-[clamp(2rem,3.5vw,2.8rem)] font-extrabold tracking-tight text-blue-950 dark:text-white mb-4 leading-[1.1]"
+        className="font-display text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white mb-4 leading-[1.1]"
       >
         <span className="lenis-title-accent text-blue-600 dark:text-blue-300">Why choose</span> getMe?
       </h2>
-      <p className="text-lg text-blue-800/80 dark:text-blue-200/80 max-w-145">
+      <p className="section-subtitle text-lg text-blue-800/80 dark:text-blue-200/80 max-w-145">
         Purpose-built for local performance. If you are building single-node systems, getMe is designed to outperform general-purpose databases.
       </p>
     </div>
@@ -109,11 +109,11 @@ export default function UseCases() {
               <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-800/80 border border-blue-200 dark:border-blue-700 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
                 {uc.icon}
               </div>
-              <div className="font-mono text-[0.65rem] uppercase tracking-wider bg-blue-600/10 dark:bg-blue-400/10 text-blue-800 dark:text-blue-300 px-2.5 py-1 rounded-full font-bold">
+              <div className="font-mono text-[0.65rem] uppercase tracking-wide bg-blue-600/10 dark:bg-blue-400/10 text-blue-800 dark:text-blue-300 px-2.5 py-1 rounded-full font-bold">
                 {uc.highlight}
               </div>
             </div>
-            <h3 className="text-xl font-bold text-blue-950 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <h3 className="text-xl font-semibold text-blue-950 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
               {uc.title}
             </h3>
             <p className="text-[0.9rem] text-blue-800/80 dark:text-blue-200/80 leading-relaxed">

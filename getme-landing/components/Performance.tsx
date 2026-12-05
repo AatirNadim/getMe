@@ -127,11 +127,11 @@ export default function Performance() {
 
   const titleContent = (
     <>
-      <div className="font-mono text-xs text-(--blue-400) uppercase tracking-widest mb-3 flex items-center gap-2 before:content-[''] before:inline-block before:w-5 before:h-px before:bg-(--blue-400)">
+      <div className="font-mono text-xs text-(--blue-400) uppercase tracking-wide mb-3 flex items-center gap-2 before:content-[''] before:inline-block before:w-5 before:h-px before:bg-(--blue-400)">
         Benchmarks
       </div>
 
-      <h2 className="text-[1.8rem] min-[480px]:text-[clamp(2rem,3.5vw,2.8rem)] font-extrabold tracking-[-0.03em] text-blue-950 dark:text-white mb-4 font-display leading-[1.1]">
+      <h2 className="text-[1.8rem] min-[480px]:text-[clamp(2rem,3.5vw,2.8rem)] font-semibold text-blue-950 dark:text-white mb-4 font-display leading-[1.1]">
         Built and Benchmarked
         <br />
         <span className="lenis-title-accent text-blue-600 dark:text-blue-300">
@@ -139,7 +139,7 @@ export default function Performance() {
         </span>
       </h2>
 
-      <p className="text-[1.05rem] text-(--text-secondary) max-w-145 leading-[1.7] flex flex-col gap-1">
+      <p className="section-subtitle text-[1.05rem] text-(--text-secondary) max-w-145 leading-[1.7] flex flex-col gap-1">
         <span className="text-lg font-semibold italic">
           Transparent performance and correctness.
         </span>{" "}

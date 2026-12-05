@@ -38,11 +38,11 @@ export default function CallToAction() {
       <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-blue-400/30 dark:via-blue-400/20 to-transparent" />
       
       <div className="mx-auto w-full max-w-4xl text-center cta-content">
-        <h2 className="opacity-0 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-extrabold tracking-tight text-blue-950 dark:text-white mb-6 leading-[1.1]">
+        <h2 className="opacity-0 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-semibold text-blue-950 dark:text-white mb-6 leading-[1.1]">
           Ready to dive deeper?
         </h2>
         
-        <p className="opacity-0 text-lg md:text-xl text-blue-800/80 dark:text-blue-200/80 mb-10 max-w-2xl mx-auto">
+        <p className="section-subtitle opacity-0 text-lg md:text-xl text-blue-800/80 dark:text-blue-200/80 mb-10 max-w-2xl mx-auto">
           Explore the official documentation to learn about architecture details, CLI commands, SDK usage, and deployment strategies.
         </p>
 
