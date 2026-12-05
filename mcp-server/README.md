@@ -130,6 +130,10 @@ is rejected. `batch_put` maps keys to non-empty string values.
 - Python 3.12 or newer and `uv` installed
 - `getMe` core server running and listening on the Unix socket
 
+Local `uv` commands and both CI jobs use Python 3.12 from the committed
+`.python-version` file, matching the Docker image. The package's `>=3.12`
+requirement expresses its minimum Python version; it is not the CI runtime pin.
+
 ### Install from Source
 
 ```bash

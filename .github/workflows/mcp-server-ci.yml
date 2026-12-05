@@ -6,11 +6,13 @@ on:
       - main
     paths:
       - "mcp-server/**"
+      - ".github/workflows/mcp-server-ci.yml"
   pull_request:
     branches:
       - main
     paths:
       - "mcp-server/**"
+      - ".github/workflows/mcp-server-ci.yml"
 
 jobs:
   test:
@@ -30,10 +32,10 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version-file: "mcp-server/pyproject.toml"
+          python-version-file: "mcp-server/.python-version"
 
       - name: Install dependencies
-        run: uv sync --all-extras --dev
+        run: uv sync --locked --all-extras --dev
 
       - name: Run Ruff (Formatting)
         run: uv run ruff format --check .
@@ -74,7 +76,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version-file: "mcp-server/pyproject.toml"
+          python-version-file: "mcp-server/.python-version"
 
       - name: Python Semantic Release
         id: semantic_release
